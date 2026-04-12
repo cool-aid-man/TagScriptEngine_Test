@@ -19,7 +19,7 @@ well as multiple utility blocks. Additionally, several tweaks have been made to 
 behavior.
 
 This TagScriptEngine is used on [Dusky, a Discord bot](https://duskybot.xyz/invite).
-An example implementation can be found in the [Tags cog](https://github.com/japandotorg/Seina-Cogs/tree/main/tags).
+An example implementation can be found in the [Tags cog](https://github.com/cool-aid-man/cool-cogs/tree/main/tags).
 
 Additional documentation on the TagScriptEngine library can be [found here](https://tagscriptengine.readthedocs.io/en/latest/).
 
@@ -34,13 +34,13 @@ pip(3) install AdvancedTagScriptEngine
 Download from a commit:
 
 ```
-pip(3) install git+https://github.com/japandotorg/TagScriptEngine.git@<COMMIT_HASH>
+pip(3) install git+https://github.com/cool-aid-man/TagScriptEngine.git@<COMMIT_HASH>
 ```
 
 Install for editing/development:
 
 ```
-git clone https://github.com/japandotorg/TagScriptEngine.git
+git clone https://github.com/cool-aid-man/TagScriptEngine.git
 pip(3) install -e ./TagScriptEngine
 ```
 
