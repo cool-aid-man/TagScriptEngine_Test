@@ -69,6 +69,7 @@ html_static_path = ["_static"]
 # autodoc
 autodoc_default_options = {"show-inheritance": True}
 autodoc_member_order = "bysource"
+autodoc_mock_imports = ["discord", "pyparsing", "typing_extensions", "orjson"]
 
 # simple references within backticks
 default_role = "any"
