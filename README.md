@@ -18,7 +18,7 @@ This fork adds support for Discord object adapters and a couple Discord related 
 well as multiple utility blocks. Additionally, several tweaks have been made to the engine's
 behavior.
 
-This TagScriptEngine is used on [MELON, a Discord bot](https://melonbot.io/invite).
+This TagScriptEngine is used on [Dusky, a Discord bot](https://duskybot.xyz/invite).
 An example implementation can be found in the [Tags cog](https://github.com/japandotorg/Seina-Cogs/tree/main/tags).
 
 Additional documentation on the TagScriptEngine library can be [found here](https://tagscriptengine.readthedocs.io/en/latest/).
