@@ -5,7 +5,7 @@
 <a href="https://pypi.python.org/pypi/AdvancedTagscriptEngine/">
     <img src="https://img.shields.io/pypi/v/AdvancedTagScriptEngine" alt="PyPI - Version">
 </a>
-<a href="https://tagscriptengine.readthedocs.io/en/latest/?badge=latest">
+<a href="https://advancedtagscript.readthedocs.io/en/latest/?badge=latest">
     <img src="https://readthedocs.org/projects/tagscriptengine/badge/?version=latest" alt="Documentation Status" />
 </a>
 <a href="https://pypi.python.org/pypi/AdvancedTagscriptEngine/">
@@ -21,7 +21,7 @@ behavior.
 This TagScriptEngine is used on [Dusky, a Discord bot](https://duskybot.xyz/invite).
 An example implementation can be found in the [Tags cog](https://github.com/cool-aid-man/cool-cogs/tree/main/tags).
 
-Additional documentation on the TagScriptEngine library can be [found here](https://tagscriptengine.readthedocs.io/en/latest/).
+Additional documentation on the TagScriptEngine library can be [found here](https://advancedtagscript.readthedocs.io/en/latest/).
 
 ## Installation
 
