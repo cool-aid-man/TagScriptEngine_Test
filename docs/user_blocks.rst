@@ -182,8 +182,8 @@ Stop Block
 
 .. autoclass:: TagScriptEngine.block.StopBlock
 
-------------
+--------------
 Python Block
-------------
+--------------
 
 .. autoclass:: TagScriptEngine.block.PythonBlock
