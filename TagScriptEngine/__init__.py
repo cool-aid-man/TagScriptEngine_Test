@@ -55,6 +55,8 @@ from .block import (
     CountBlock as CountBlock,
     LengthBlock as LengthBlock,
     CooldownBlock as CooldownBlock,
+    CommentBlock as CommentBlock,
+    easier_helper_split as easier_helper_split,
 )
 from .interface import (
     Adapter as Adapter,
@@ -97,6 +99,8 @@ __all__: Tuple[str, ...] = (
     "helper_parse_if",
     "helper_parse_list_if",
     "helper_split",
+    "easier_helper_split",
+    "AllowedMentionsBlock",
     "AllBlock",
     "AnyBlock",
     "AssignmentBlock",
@@ -127,6 +131,7 @@ __all__: Tuple[str, ...] = (
     "LowerBlock",
     "CountBlock",
     "LengthBlock",
+    "CommentBlock",
     "SafeObjectAdapter",
     "StringAdapter",
     "IntAdapter",
