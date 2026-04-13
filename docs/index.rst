@@ -7,7 +7,7 @@ Welcome to TagScript's documentation!
 =====================================
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
    :caption: User Guide
 
    user_blocks
