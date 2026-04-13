@@ -164,9 +164,9 @@ Count Block
 
 .. autoclass:: TagScriptEngine.block.CountBlock
 
-------------
+-----------
 Length Block
-------------
+-----------
 
 .. autoclass:: TagScriptEngine.block.LengthBlock
 
@@ -182,8 +182,8 @@ Stop Block
 
 .. autoclass:: TagScriptEngine.block.StopBlock
 
-------------
+--------------
 Python Block
-------------
+--------------
 
 .. autoclass:: TagScriptEngine.block.PythonBlock
