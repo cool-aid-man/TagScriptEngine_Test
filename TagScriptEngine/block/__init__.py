@@ -89,9 +89,6 @@ from .count import (
     CountBlock as CountBlock,
     LengthBlock as LengthBlock,
 )
-from .comments import (
-    CommentBlock as CommentBlock,
-)
 
 __all__: Tuple[str, ...] = (
     "implicit_bool",
@@ -130,5 +127,4 @@ __all__: Tuple[str, ...] = (
     "LowerBlock",
     "CountBlock",
     "LengthBlock",
-    "CommentBlock",
 )
