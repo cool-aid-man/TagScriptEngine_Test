@@ -16,7 +16,7 @@ class CommentBlock(Block):
 
     **Parameter:** ``other``
 
-    .. tagscript::
+    **Examples:** ::
 
         {#:Comment!}
 
