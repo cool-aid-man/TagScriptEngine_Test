@@ -89,8 +89,8 @@ from .count import (
     CountBlock as CountBlock,
     LengthBlock as LengthBlock,
 )
-from .comment import (
-    CommentBlock as CommentBlock,
+from .joinblock import (
+    JoinBlock as JoinBlock,
 )
 
 __all__: Tuple[str, ...] = (
@@ -130,5 +130,5 @@ __all__: Tuple[str, ...] = (
     "LowerBlock",
     "CountBlock",
     "LengthBlock",
-    "CommentBlock",
+    "JoinBlock",
 )

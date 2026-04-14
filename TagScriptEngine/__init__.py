@@ -56,7 +56,8 @@ from .block import (
     CountBlock as CountBlock,
     LengthBlock as LengthBlock,
     CooldownBlock as CooldownBlock,
-    CommentBlock as CommentBlock,
+    JoinBlock as JoinBlock,
+
 )
 from .interface import (
     Adapter as Adapter,
@@ -131,7 +132,8 @@ __all__: Tuple[str, ...] = (
     "LowerBlock",
     "CountBlock",
     "LengthBlock",
-    "CommentBlock",
+    "JoinBlock",
+
     "SafeObjectAdapter",
     "StringAdapter",
     "IntAdapter",
