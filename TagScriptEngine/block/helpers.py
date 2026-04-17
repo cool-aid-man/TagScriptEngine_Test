@@ -117,7 +117,7 @@ def helper_split(
     """
     A helper method to universalize the splitting logic used in multiple
     blocks and adapters. Please use this wherever a verb needs content to
-    be chopped at ``|``, ``,`` or ``~``!
+    be chopped at | , or ~!
 
     >>> helper_split("this, should|work")
     ["this, should", "work"]
@@ -139,7 +139,7 @@ def easier_helper_split(
     """
     A helper method to universalize the splitting logic used in blocks
     and adapters. Please use this wherever a verb needs content to be
-    chopped at ``|``, ``,`` or ``;``.
+    chopped at `|`, `,` or `;`.
 
     >>> easier_helper_split("this, should|work")
     ["this, should", "work"]
