@@ -66,10 +66,10 @@ html_theme = "sphinx_rtd_theme"
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
 
-# autodoc
+autoclass_content = "both"
 autodoc_default_options = {"show-inheritance": True}
 autodoc_member_order = "bysource"
-autodoc_mock_imports = ["redbot", "redbot.core", "redbot.core.bot", "redbot.core.commands", "redbot.core.utils.chat_formatting"]
+autodoc_mock_imports = ["discord", "redbot", "redbot.core", "redbot.core.bot", "redbot.core.commands", "redbot.core.utils.chat_formatting"]
 
 # simple references within backticks
 default_role = "any"

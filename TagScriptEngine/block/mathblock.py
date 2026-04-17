@@ -77,19 +77,19 @@ class NumericStringParser(object):
         expr: Forward = Forward()
         atom: ParserElement = (
             (
-                Optional(oneOf("- +"))
-                + (ident + lpar + expr + rpar | pi | e | fnumber).setParseAction(self.pushFirst)
+                Optional(one_of("- +"))
+                + (ident + lpar + expr + rpar | pi | e | fnumber).set_parse_action(self.pushFirst)
             )
-            | Optional(oneOf("- +")) + Group(lpar + expr + rpar)
-        ).setParseAction(self.pushUMinus)
+            | Optional(one_of("- +")) + Group(lpar + expr + rpar)
+        ).set_parse_action(self.pushUMinus)
         # by defining exponentiation as "atom [ ^ factor ]..." instead of
         # "atom [ ^ atom ]...", we get right-to-left exponents, instead of left-to-right
         # that is, 2^3^2 = 2^(3^2), not (2^3)^2.
         factor: Forward = Forward()
-        factor << atom + ZeroOrMore((expop + factor).setParseAction(self.pushFirst))  # type: ignore
-        term: ParserElement = factor + ZeroOrMore((multop + factor).setParseAction(self.pushFirst))
-        expr << term + ZeroOrMore((addop + term).setParseAction(self.pushFirst))  # type: ignore
-        final: ParserElement = expr + ZeroOrMore((iop + expr).setParseAction(self.pushFirst))
+        factor << atom + ZeroOrMore((expop + factor).set_parse_action(self.pushFirst))  # type: ignore
+        term: ParserElement = factor + ZeroOrMore((multop + factor).set_parse_action(self.pushFirst))
+        expr << term + ZeroOrMore((addop + term).set_parse_action(self.pushFirst))  # type: ignore
+        final: ParserElement = expr + ZeroOrMore((iop + expr).set_parse_action(self.pushFirst))
         # addop_term = ( addop + term ).setParseAction( self.pushFirst )
         # general_term = term + ZeroOrMore( addop_term ) | OneOrMore( addop_term)
         # expr <<  general_term
