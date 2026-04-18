@@ -64,6 +64,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     - A delimiter is a sequence of one or more characters that are used to split a string into a sequence of elements.
     - Once a variable is assigned, its value can be referenced and ``parsed`` (split and indexed)
       to extract ``specific`` parts. Let's take a look at **how** it works.
+    - Parsing out of bounds index will return the whole string.
     
     ----
     
@@ -89,6 +90,8 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {args(4)}  -> Yesterday
         {args(5)}  -> he
         {args(6)}  -> ordered
+
+        {args(31)} -> Would return the whole string since it doesn't exist (indexing 31st element is out of bounds).
 
     - ``0`` is special and returns the ``last`` element:
 
@@ -151,20 +154,41 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     A **custom delimiter** can be passed as the payload to change how
     the value is split. The syntax is ``{variable(index):delimiter}``:
 
-    ::
+    .. code-block:: yaml
 
-        {=(data):apple.banana.cherry}
-        {data(2):.}  -> banana
+        # Using the same argument as before.
+        {=(args):CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
 
-    Variables can be **nested** to perform multi-level parsing:
+        1st Example:
+        {args(1):.}  -> CoolAid loves pizza
+        {args(2):.}  -> Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+        {args(3):.}  -> Would return the entire string since there is no 3rd element.
 
-    ::
+        2nd Example:
+        {args(1):-}  -> CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with
+        {args(2):-}  -> extra cheese, spicy sausage, mushrooms, olives, and jalapenos
 
-        {=(raw):A-B,C,D}
-        {=(part):{raw(2):-}}
-        # part = "B,C,D"
+    .. note::
+        - In the 1st example, the custom delimiter is ``.``, hence the string is split by ``.`` leaving 2 elements.
+        - In the 2nd example, the custom delimiter is ``-``, hence the string is split by ``-`` leaving 2 elements.
+        - Since in both the examples, there are ``2 elements``, so ``args(3)`` would  return the entire string.
+          Because the index ``3``rd element is out of bounds.
+
+    .. rubric:: **Nested Variables**
+    
+    - Variables can be **nested** to perform multi-level parsing:
+
+    .. code-block:: yaml
+
+        {=(raw):A - B, C, D}
+        {=(part):{raw(2):-}} 
+        # "{raw(2):-}" splits "raw" by "-" and returns the 2nd element -> "B, C, D" (1st element is "A")
+        # Therefore, "part" = "B, C, D"
         {part(1):,}  -> B
         {part(2):,}  -> C
+
+        Another Example:
+        
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("=", "assign", "let", "var")
