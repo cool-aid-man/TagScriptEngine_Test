@@ -135,7 +135,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. code-block:: yaml
 
-        {args(-1)}    -> and jalapenos # Since ``{args(0)}` == ``jalapenos``
+        {args(-1)}    -> and jalapenos # Since ``{args(0)}`` == ``jalapenos``
         {args(-11+)}  -> Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
 
     .. tip::
