@@ -12,117 +12,82 @@ __all__: Tuple[str, ...] = ("AssignmentBlock",)
 
 class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: ignore
     """
-    Variables store values for reuse later in a tag.
+    Variables are useful for choosing a value and referencing it later in a tag.
+    Variables can be referenced using brackets as any other block.
 
-    **Usage:** ``{=(<name>):<value>}``  
-    **Aliases:** ``assign, let, var``  
-    **Payload:** value  
-    **Parameter:** name  
+    **Usage:** ``{=(<name>):<value>}``
 
-    **Example:**
+    **Aliases:** ``assign, let, var``
 
-    .. code-block:: text
+    **Payload:** value
+
+    **Parameter:** name
+
+    **Examples:** ::
 
         {=(prefix):!}
-        The prefix is `{prefix}`.
-        # Output: The prefix is `!`
+        The prefix here is `{prefix}`.
+        # The prefix here is `!`.
+
+        {assign(day):Monday}
+        {if({day}==Wednesday):It's Wednesday my dudes!|The day is {day}.}
+        # The day is Monday.
 
     .. rubric:: How Argument Parsing Works
 
-    Once assigned, a variable can be **parsed and indexed**.
+    Once a variable is assigned, its value can be parsed (split and indexed)
+    to extract specific parts.
 
-    .. code-block:: text
+    **Simple — Basic Token Access**
 
-        {=(ok):CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
+    ``{variable(n)}`` splits the stored value by **spaces** and returns the
+    ``n``-th token. Indexing is **1-based**:
 
-    This stores the entire string as-is.
+    ::
 
-    --------------------------------------------------
+        {=(msg):Hello world foo bar}
+        {msg(1)}  -> Hello
+        {msg(2)}  -> world
 
-    **Basic Access — `{variable(n)}`**
+    ``0`` is special and returns the **last** element:
 
-    - Splits value by **spaces**
-    - Uses **1-based indexing**
+    ::
 
-    .. code-block:: text
+        {msg(0)}  -> bar
 
-        {ok(1)} -> CoolAid
-        {ok(2)} -> loves
-        {ok(3)} -> pizza.
+    **Advanced — Negative Indexing, Ranges & Custom Delimiters**
 
-    --------------------------------------------------
+    Negative indices count **backwards** from the end (``-1`` = second-to-last):
 
-    **Special Index — `{variable(0)}`**
+    ::
 
-    Returns the **last element**
+        {msg(-1)}  -> foo
+        {msg(-2)}  -> world
 
-    .. code-block:: text
+    Appending ``+`` to an index gives a **range** — everything from that
+    position to the end:
 
-        {ok(0)} -> jalapenos
+    ::
 
-    --------------------------------------------------
+        {msg(-2+)}  -> world foo bar
 
-    **Negative Indexing**
+    A **custom delimiter** can be passed as the payload to change how
+    the value is split. The syntax is ``{variable(index):delimiter}``:
 
-    Counts from the end:
+    ::
 
-    .. code-block:: text
+        {=(data):apple.banana.cherry}
+        {data(2):.}  -> banana
 
-        {ok(-1)} -> and
-        {ok(-2)} -> olives,
-        {ok(-3)} -> mushrooms,
+    Variables can be **nested** to perform multi-level parsing:
 
-    --------------------------------------------------
+    ::
 
-    **Range Syntax — `{variable(n+)}`**
-
-    Returns everything from position → end:
-
-    .. code-block:: text
-
-        {ok(-3+)} -> mushrooms, olives, and jalapenos
-        {ok(-4+)} -> sausage mushrooms, olives, and jalapenos
-
-    --------------------------------------------------
-
-    **Custom Delimiter — `{variable(index):delimiter}`**
-
-    Changes how the value is split:
-
-    .. code-block:: text
-
-        {ok(2):.} -> splits by '.'
-        {ok(2):-} -> splits by '-'
-
-    Example:
-
-    .. code-block:: text
-
-        {ok(2):-}
-        -> extra cheese, spicy sausage, mushrooms, olives, and jalapenos
-
-    --------------------------------------------------
-
-    **Nested Parsing**
-
-    Variables can be chained:
-
-    .. code-block:: text
-
-        {=(aa):{ok(2):-}}
-
-    This stores:
-
-        extra cheese, spicy sausage, mushrooms, olives, and jalapenos
-
-    Second-level parsing:
-
-    .. code-block:: text
-
-        {aa(1):,} -> extra cheese
-        {aa(2):,} -> spicy sausage
-        {aa(4):,} -> olives
-        {aa(5):,} -> and jalapenos
+        {=(raw):A-B,C,D}
+        {=(part):{raw(2):-}}
+        # part = "B,C,D"
+        {part(1):,}  -> B
+        {part(2):,}  -> C
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("=", "assign", "let", "var")
