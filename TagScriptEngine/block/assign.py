@@ -67,11 +67,11 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     
     ----
     
-    1. **Basic Token Access**
-    Example:
-    - "CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - 
-       extra cheese, spicy sausage, mushrooms, olives, and jalapenos"
-    - So, our ``argument`` or ``arg`` in short, is:
+    - **Basic Token Access**
+      - Example:
+        "CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - 
+        extra cheese, spicy sausage, mushrooms, olives, and jalapenos"
+      - So, our ``argument`` or ``arg`` in short, is:
 
     .. code-block:: yaml
 
@@ -80,30 +80,30 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     - Since, the default delimiter is ``space``, so you can access the ``each element`` as follows:
 
-    +------+-------+
-    | Name | Value |
-    +======+=======+
-    | arg(1) | CoolAid |
-    | arg(2) | loves |
-    | arg(3) | pizza. |
-    | arg(4) | Yesterday |
-    | arg(5) | he |
-    | arg(6) | ordered |
-    | arg(7) | a |
-    | arg(8) | large |
-    | arg(9) | Pepperoni |
-    | arg(10) | Feast |
-    | arg(11) | with |
-    | arg(12) | - |
-    | arg(13) | extra |
-    | arg(14) | cheese, |
-    | arg(15) | spicy |
-    | arg(16) | sausage, |
-    | arg(17) | mushrooms, |
-    | arg(18) | olives, |
-    | arg(19) | and |
-    | arg(20) | jalapenos |
-    +------+-------+
+    +----------+------------+
+    | Name     | Value      |
+    +==========+============+
+    | arg(1)   | CoolAid    |
+    | arg(2)   | loves      |
+    | arg(3)   | pizza.     |
+    | arg(4)   | Yesterday  |
+    | arg(5)   | he         |
+    | arg(6)   | ordered    |
+    | arg(7)   | a          |
+    | arg(8)   | large      |
+    | arg(9)   | Pepperoni  |
+    | arg(10)  | Feast      |
+    | arg(11)  | with       |
+    | arg(12)  | -          |
+    | arg(13)  | extra      |
+    | arg(14)  | cheese,    |
+    | arg(15)  | spicy      |
+    | arg(16)  | sausage,   |
+    | arg(17)  | mushrooms, |
+    | arg(18)  | olives,    |
+    | arg(19)  | and        |
+    | arg(20)  | jalapenos  |
+    +----------+------------+
 
     ::
 
