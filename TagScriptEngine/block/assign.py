@@ -78,7 +78,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     .. caution:: aa
     .. danger:: aa
     .. error:: aa
-    .. attention::
+    .. attention:: aa
 
     ``{variable(n)}`` splits the stored value by ``spaces`` and returns the
     ``n``-th token. Indexing is ``1-based``:
