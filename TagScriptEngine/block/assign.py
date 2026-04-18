@@ -12,8 +12,12 @@ __all__: Tuple[str, ...] = ("AssignmentBlock",)
 
 class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: ignore
     """
-    Variables are useful for choosing a value and referencing it later in a tag.
+    Variables are useful for storing a value and referencing it later in a tag.
     Variables can be referenced using brackets as any other block.
+
+    .. note::
+        - Variables are not parsed by default. You must use the ``parse`` method to parse a variable.
+        - They are one of the most versatile and powerful features of TagScript. And only way to store data between calls.
 
     **Usage:** ``{=(<name>):<value>}``
 
@@ -35,18 +39,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     
     ----
     
-    .. rubric:: How Argument Parsing Works
-    .. warning:: How Argument Parsing Works
-    .. tip:: How Argument Parsing Works
-    .. note:: How Argument Parsing Works
-    .. attention:: How Argument Parsing Works
-    .. caution:: How Argument Parsing Works
-    .. danger:: How Argument Parsing Works
-    .. error:: How Argument Parsing Works
-    .. hint:: How Argument Parsing Works
-    .. question:: How Argument Parsing Works
     .. important:: How Argument Parsing Works
-    .. aaaa:: How Argument Parsing Works
 
     Once a variable is assigned, its value can be parsed (split and indexed)
     to extract specific parts.
