@@ -33,6 +33,8 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {if({day}==Wednesday):It's Wednesday my dudes!|The day is {day}.}
         # The day is Monday.
 
+    ----
+
     .. rubric:: How Argument Parsing Works
 
     Once a variable is assigned, its value can be parsed (split and indexed)
@@ -40,8 +42,8 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     **Simple — Basic Token Access**
 
-    ``{variable(n)}`` splits the stored value by **spaces** and returns the
-    ``n``-th token. Indexing is **1-based**:
+    > ``{variable(n)}`` splits the stored value by __**spaces**__ and returns the
+    > ``n``-th token. Indexing is __**1-based**__:
 
     ::
 
