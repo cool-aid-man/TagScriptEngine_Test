@@ -32,9 +32,9 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {assign(day):Monday}
         {if({day}==Wednesday):It's Wednesday my dudes!|The day is {day}.}
         # The day is Monday.
-
+    
     ----
-
+    
     .. rubric:: How Argument Parsing Works
     .. warning:: How Argument Parsing Works
     .. tip:: How Argument Parsing Works
