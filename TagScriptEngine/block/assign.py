@@ -172,7 +172,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         - In the 1st example, the custom delimiter is ``.``, hence the string is split by ``.`` leaving 2 elements.
         - In the 2nd example, the custom delimiter is ``-``, hence the string is split by ``-`` leaving 2 elements.
         - Since in both the examples, there are ``2 elements``, so ``args(3)`` would  return the entire string.
-          Because the index ``3``rd element is out of bounds.
+          Because the index ``3rd`` element is out of bounds.
 
     .. rubric:: **Nested Variables**
     
