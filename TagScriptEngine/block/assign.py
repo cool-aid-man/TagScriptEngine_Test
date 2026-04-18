@@ -69,8 +69,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     
     .. rubric:: **Basic Argument Parsing**
     
-    Example:
-    
+    Example
         - "CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos"
     - So, our ``argument`` or ``args`` in short, would be:
 
