@@ -67,52 +67,64 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     
     ----
     
-    .. rubric:: **Basic Token Access**
+    .. rubric:: **Basic Argument Parsing**
     
     Example:
         - "CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos"
-    - So, our ``argument`` or ``arg`` in short, would be:
-
-    .. note:: ``arg`` is just a variable name, perhaps the most common name, but you can name it anything.
+    - So, our ``argument`` or ``args`` in short, would be:
 
     .. code-block:: yaml
 
-        {=(arg):CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
+        {=(args):CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
+
+    .. note:: ``args`` is just a variable name, perhaps the most common name, but you can name it anything.
 
     - Since, the default delimiter is ``space``, so you can access the ``each element`` as follows:
 
-    ::
+    .. code-block:: yaml
 
-        {=(arg):CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
-        {arg(1)}  -> CoolAid
-        {arg(2)}  -> loves
-        {arg(3)}  -> pizza.
-        {arg(4)}  -> Yesterday
-        {arg(5)}  -> he
-        {arg(6)}  -> ordered
-        ...
+        {args(1)}  -> CoolAid
+        {args(2)}  -> loves
+        {args(3)}  -> pizza.
+        {args(4)}  -> Yesterday
+        {args(5)}  -> he
+        {args(6)}  -> ordered
 
     ``0`` is special and returns the ``last`` element:
 
-    ::
+    ..code block:: yaml
 
-        {msg(0)}  -> bar
+        {args(0)}  -> jalapenos
+    
+    Likewise, you can parse the elements ``backwards`` by providing negative indices:
 
-    2. **Negative Indexing, Ranges & Custom Delimiters**
+    ..code block:: yaml
 
-    Negative indices count **backwards** from the end (``-1`` = second-to-last):
+        {args(-1)}  -> and
+        {args(-2)}  -> olives,
+        {args(-3)}  -> mushrooms,
+        {args(-4)}  -> sausage,
+        {args(-5)}  -> spicy
+        {args(-6)}  -> cheese,
 
-    ::
+    Use ``+`` **before** index to reference everything upto and **including** that index:
 
-        {msg(-1)}  -> foo
-        {msg(-2)}  -> world
+    ..code block:: yaml
 
-    Appending ``+`` to an index gives a **range** — everything from that
+        {args(+3)}   -> CoolAid loves pizza.
+        {args(+7)}   -> CoolAid loves pizza. Yesterday he ordered a large
+        {args(+11)}  -> CoolAid loves pizza. Yesterday he ordered a large Peparoni Feast with
+
+    Appending ``+`` after index gives a **range** — everything from that
     position to the end:
 
-    ::
+    ..code block:: yaml
 
-        {msg(-2+)}  -> world foo bar
+        {args(-11+)}  -> Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+    
+    -----
+    
+    ..rubric:: **Advanced Argument Parsing**
 
     A **custom delimiter** can be passed as the payload to change how
     the value is split. The syntax is ``{variable(index):delimiter}``:
