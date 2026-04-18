@@ -69,6 +69,13 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     
     .. rubric:: **Basic Token Access**
     
+    .. admonition:: Basic Token Access
+
+    **Basic Token Access**
+
+    Basic Token Access
+    ------------------
+    
     Example:
         - "CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos"
     - So, our ``argument`` or ``arg`` in short, would be:
