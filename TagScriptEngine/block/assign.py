@@ -90,13 +90,13 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {args(5)}  -> he
         {args(6)}  -> ordered
 
-    ``0`` is special and returns the ``last`` element:
+    - ``0`` is special and returns the ``last`` element:
 
     .. code-block:: yaml
 
         {args(0)}  -> jalapenos
     
-    Likewise, you can parse the elements ``backwards`` by providing negative indices:
+    - Negative indices allow you to access elements from the end of the sequence:
 
     .. code-block:: yaml
 
@@ -107,24 +107,45 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {args(-5)}  -> spicy
         {args(-6)}  -> cheese,
 
-    Use ``+`` **before** index to reference everything upto and **including** that index:
+    .. rubric:: Prefix Range Access (``+n``)
+    
+    - Prefixing an index with ``+`` returns all elements from the start up to and including that position:
 
     .. code-block:: yaml
 
         {args(+3)}   -> CoolAid loves pizza.
-        {args(+7)}   -> CoolAid loves pizza. Yesterday he ordered a large
-        {args(+11)}  -> CoolAid loves pizza. Yesterday he ordered a large Peparoni Feast with
+        {args(+7)}   -> CoolAid loves pizza. Yesterday he ordered a
+        {args(+11)}  -> CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with
 
-    Appending ``+`` after index gives a **range** — everything from that
-    position to the end:
+    .. rubric:: Suffix Range Access (``n+``)
+
+    - Suffixing an index with ``+`` returns all elements from that position (counting from the start) to the end:
 
     .. code-block:: yaml
 
-        {args(-11+)}  -> Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+        {args(3+)}   -> pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+        {args(7+)}   -> a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+        {args(11+)}  -> with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+
+    .. rubric:: Negative Range Access (``-n+``)
+
+    - Appending ``+`` to an index returns a range — all elements from that position to the end:
+    - Negative indices are first resolved from the end of the sequence,
+      then range access continues forward to the end.
+
+    .. code-block:: yaml
+
+        {args(-11+)}  -> with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+
+    .. tip::
+        - ``+n``   → from start → n
+        - ``n+``   → from n → end (index resolved first)
+        - ``-n``   → nth element from end
+        - ``-n+``  → nth element from end → then forward to end (index resolved first)
     
     -----
     
-    ..rubric:: **Advanced Argument Parsing**
+    .. rubric:: **Advanced Argument Parsing**
 
     A **custom delimiter** can be passed as the payload to change how
     the value is split. The syntax is ``{variable(index):delimiter}``:
