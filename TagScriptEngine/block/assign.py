@@ -53,7 +53,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. caution::
         - You can name variables with **anything** ``except`` existing block names or aliases.
-        - They will ``not`` reference the value, if the name is the same as an existing block name or alias.
+        - They will ``not`` reference the value in payload, if the name is same as an existing block name or alias.
     
     ----
     
@@ -70,6 +70,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     .. rubric:: **Basic Argument Parsing**
     
     Example:
+    
         - "CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos"
     - So, our ``argument`` or ``args`` in short, would be:
 
@@ -129,13 +130,14 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. rubric:: Negative Range Access (``-n+``)
 
-    - Appending ``+`` to an index returns a range — all elements from that position to the end:
-    - Negative indices are first resolved from the end of the sequence,
+    - Appending ``+`` to an negative-index returns a range — all elements from that position to the end:
+    - Negative indices are **first** resolved from the end of the sequence,
       then range access continues forward to the end.
 
     .. code-block:: yaml
 
-        {args(-11+)}  -> with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+        {args(-1)}    -> and jalapenos # Since ``{args(0)}` == ``jalapenos``
+        {args(-11+)}  -> Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
 
     .. tip::
         - ``+n``   → from start → n
