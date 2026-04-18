@@ -45,6 +45,8 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     .. error:: How Argument Parsing Works
     .. hint:: How Argument Parsing Works
     .. question:: How Argument Parsing Works
+    .. important:: How Argument Parsing Works
+    .. aaaa:: How Argument Parsing Works
 
     Once a variable is assigned, its value can be parsed (split and indexed)
     to extract specific parts.
