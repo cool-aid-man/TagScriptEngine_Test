@@ -79,6 +79,8 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
 
     - Since, the default delimiter is ``space``, so you can access the ``each element`` as follows:
+    
+    a
 
     +================+=====================+
     |  Name          | Value               |
