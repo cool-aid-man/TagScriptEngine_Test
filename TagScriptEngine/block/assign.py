@@ -17,7 +17,9 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. note::
         - Variables are not parsed by default. You must use the ``parse`` method to parse a variable.
-        - They are one of the most versatile and powerful features of TagScript. And only way to store data between calls.
+        - They are one of the most versatile and powerful features of TagScript.
+        - By default, a tag cannot store data between invocations. This is where ``variables`` come in.
+        - They are the only way to **store** data. And later **retrieve** it within the same invocation.
 
     **Usage:** ``{=(<name>):<value>}``
 
@@ -27,7 +29,18 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     **Parameter:** name
 
-    **Examples:** ::
+    **Examples:**
+    
+    .. code-block:: python
+
+        {=(message1):Hi there! How are you?}
+        {=(message2):It's a beautiful day today!}
+        {=(message3):Did you know that TagScript is a powerful tool?}
+
+        Now, call the variables by their names:
+        {message1} # Hi there! How are you?
+        {message2} # It's a beautiful day today!
+        {message3} # Did you know that TagScript is a powerful tool?
 
         {=(prefix):!}
         The prefix here is `{prefix}`.
@@ -36,6 +49,10 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {assign(day):Monday}
         {if({day}==Wednesday):It's Wednesday my dudes!|The day is {day}.}
         # The day is Monday.
+
+    .. important::
+        - You can name variables with **anything** ``except`` existing block names or aliases.
+        - They will ``not`` reference the value, if the name is the same as an existing block name or alias.
     
     ----
     
