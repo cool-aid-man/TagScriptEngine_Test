@@ -32,10 +32,19 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {assign(day):Monday}
         {if({day}==Wednesday):It's Wednesday my dudes!|The day is {day}.}
         # The day is Monday.
-    
+
     ----
 
     .. rubric:: How Argument Parsing Works
+    .. warning:: How Argument Parsing Works
+    .. tip:: How Argument Parsing Works
+    .. note:: How Argument Parsing Works
+    .. attention:: How Argument Parsing Works
+    .. caution:: How Argument Parsing Works
+    .. danger:: How Argument Parsing Works
+    .. error:: How Argument Parsing Works
+    .. hint:: How Argument Parsing Works
+    .. question:: How Argument Parsing Works
 
     Once a variable is assigned, its value can be parsed (split and indexed)
     to extract specific parts.
