@@ -69,16 +69,11 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     
     .. rubric:: **Basic Token Access**
     
-    .. admonition:: Basic Token Access
-
-    **Basic Token Access**
-
-    Basic Token Access
-    ------------------
-    
     Example:
         - "CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos"
     - So, our ``argument`` or ``arg`` in short, would be:
+
+    .. note:: ``arg`` is just a variable name, perhaps the most common name, but you can name it anything.
 
     .. code-block:: yaml
 
@@ -88,9 +83,14 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     ::
 
-        {=(msg):Hello }
-        {msg(1)}  -> Hello
-        {msg(2)}  -> world
+        {=(arg):CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
+        {arg(1)}  -> CoolAid
+        {arg(2)}  -> loves
+        {arg(3)}  -> pizza.
+        {arg(4)}  -> Yesterday
+        {arg(5)}  -> he
+        {arg(6)}  -> ordered
+        ...
 
     ``0`` is special and returns the ``last`` element:
 
