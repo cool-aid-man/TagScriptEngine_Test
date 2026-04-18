@@ -92,13 +92,13 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     ``0`` is special and returns the ``last`` element:
 
-    ..code block:: yaml
+    .. code-block:: yaml
 
         {args(0)}  -> jalapenos
     
     Likewise, you can parse the elements ``backwards`` by providing negative indices:
 
-    ..code block:: yaml
+    .. code-block:: yaml
 
         {args(-1)}  -> and
         {args(-2)}  -> olives,
@@ -109,7 +109,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     Use ``+`` **before** index to reference everything upto and **including** that index:
 
-    ..code block:: yaml
+    .. code-block:: yaml
 
         {args(+3)}   -> CoolAid loves pizza.
         {args(+7)}   -> CoolAid loves pizza. Yesterday he ordered a large
@@ -118,7 +118,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     Appending ``+`` after index gives a **range** — everything from that
     position to the end:
 
-    ..code block:: yaml
+    .. code-block:: yaml
 
         {args(-11+)}  -> Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
     
