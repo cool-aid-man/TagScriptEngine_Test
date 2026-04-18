@@ -182,8 +182,10 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
         {=(raw):A - B, C, D}
         {=(part):{raw(2):-}} 
+        
         # "{raw(2):-}" splits "raw" by "-" and returns the 2nd element -> "B, C, D" (1st element is "A")
         # Therefore, "part" == "B, C, D"
+        
         {part(1):,}  -> B
         {part(2):,}  -> C
 
@@ -197,6 +199,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         # "{args(2):-}" splits "args" by "-" and returns the 2nd element -> "a cordless drill, ... and a pair of work gloves"
         # Therefore, "items" == "a cordless drill, some screws, a spirit level, and a pair of work gloves"
         
+        Items:
         {items(1):,}  -> a cordless drill
         {items(2):,}  -> some screws
         {items(3):,}  -> a spirit level
