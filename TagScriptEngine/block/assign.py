@@ -36,7 +36,6 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {=(message1):Hi there! How are you?}
         {=(message2):It's a beautiful day today!}
         {=(message3):Did you know that TagScript is a powerful tool?}
-        {=(message4):}
 
         Now, call the variables by their names:
         {message1} # Hi there! How are you?
@@ -69,19 +68,42 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     ----
     
     1. **Basic Token Access**
+    Example:
+    - "CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - 
+       extra cheese, spicy sausage, mushrooms, olives, and jalapenos"
+    - So, our ``argument`` or ``arg`` in short, is:
 
-    .. note:: aa
-    .. warning:: aa
-    .. tip:: aa
-    .. important:: aa
-    .. hint:: aa
-    .. caution:: aa
-    .. danger:: aa
-    .. error:: aa
-    .. attention:: aa
+    .. code-block:: yaml
 
-    ``{variable(n)}`` splits the stored value by ``spaces`` and returns the
-    ``n``-th token. Indexing is ``1-based``:
+        {=(arg):CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - 
+        extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
+
+    - Since, the default delimiter is ``space``, so you can access the ``each element`` as follows:
+
+    +------+-------+
+    | Name | Value |
+    +======+=======+
+    | arg(1) | CoolAid |
+    | arg(2) | loves |
+    | arg(3) | pizza. |
+    | arg(4) | Yesterday |
+    | arg(5) | he |
+    | arg(6) | ordered |
+    | arg(7) | a |
+    | arg(8) | large |
+    | arg(9) | Pepperoni |
+    | arg(10) | Feast |
+    | arg(11) | with |
+    | arg(12) | - |
+    | arg(13) | extra |
+    | arg(14) | cheese, |
+    | arg(15) | spicy |
+    | arg(16) | sausage, |
+    | arg(17) | mushrooms, |
+    | arg(18) | olives, |
+    | arg(19) | and |
+    | arg(20) | jalapenos |
+    +------+-------+
 
     ::
 
