@@ -71,12 +71,12 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     .. rubric:: **Basic Argument Parsing**
     
     Example
-        - "CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos"
+        - "Coolaid is setting up the table. So, he grabbed - a cordless drill, some screws, a spirit level, and a pair of work gloves"
     - So, our ``argument`` or ``args`` in short, would be:
 
     .. code-block:: yaml
 
-        {=(args):CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
+        {=(args):Coolaid is setting up the table. So, he grabbed - a cordless drill, some screws, a spirit level, and a pair of work gloves}
 
     .. note:: ``args`` is just a variable name, perhaps the most common name, but you can name it anything.
 
@@ -84,12 +84,12 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. code-block:: yaml
 
-        {args(1)}  -> CoolAid
-        {args(2)}  -> loves
-        {args(3)}  -> pizza.
-        {args(4)}  -> Yesterday
-        {args(5)}  -> he
-        {args(6)}  -> ordered
+        {args(1)}  -> Coolaid
+        {args(2)}  -> is
+        {args(3)}  -> setting
+        {args(4)}  -> up
+        {args(5)}  -> the
+        {args(6)}  -> table.
 
         {args(31)} -> Would return the whole string since it doesn't exist (indexing 31st element is out of bounds).
 
@@ -97,18 +97,18 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. code-block:: yaml
 
-        {args(0)}  -> jalapenos
+        {args(0)}  -> gloves
     
     - Negative indices allow you to access elements from the end of the sequence:
 
     .. code-block:: yaml
 
-        {args(-1)}  -> and
-        {args(-2)}  -> olives,
-        {args(-3)}  -> mushrooms,
-        {args(-4)}  -> sausage,
-        {args(-5)}  -> spicy
-        {args(-6)}  -> cheese,
+        {args(-1)}  -> work
+        {args(-2)}  -> of
+        {args(-3)}  -> pair
+        {args(-4)}  -> a
+        {args(-5)}  -> and
+        {args(-6)}  -> level,
 
     .. rubric:: Prefix Range Access (``+n``)
     
@@ -116,9 +116,9 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. code-block:: yaml
 
-        {args(+3)}   -> CoolAid loves pizza.
-        {args(+7)}   -> CoolAid loves pizza. Yesterday he ordered a
-        {args(+11)}  -> CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with
+        {args(+3)}   -> Coolaid is setting
+        {args(+7)}   -> Coolaid is setting up the table. So,
+        {args(+13)}  -> Coolaid is setting up the table. So, he grabbed - a cordless drill,
 
     .. rubric:: Suffix Range Access (``n+``)
 
@@ -126,9 +126,9 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. code-block:: yaml
 
-        {args(3+)}   -> pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
-        {args(7+)}   -> a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
-        {args(11+)}  -> with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+        {args(3+)}   -> setting up the table. So, he grabbed - a cordless drill, some screws, a spirit level, and a pair of work gloves
+        {args(7+)}   -> So, he grabbed - a cordless drill, some screws, a spirit level, and a pair of work gloves
+        {args(13+)}  -> drill, some screws, a spirit level, and a pair of work gloves
 
     .. rubric:: Negative Range Access (``-n+``)
 
@@ -138,8 +138,8 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. code-block:: yaml
 
-        {args(-1)}    -> and jalapenos # Since {args(0)} == jalapenos
-        {args(-11+)}  -> Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+        {args(-1+)}   -> work gloves # Since {args(0)} == gloves
+        {args(-11+)}  -> drill, some screws, a spirit level, and a pair of work gloves
 
     .. tip::
         - ``+n``   → from start → n
@@ -157,16 +157,16 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     .. code-block:: yaml
 
         # Using the same argument as before.
-        {=(args):CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos}
+        {=(args):Coolaid is setting up the table. So, he grabbed - a cordless drill, some screws, a spirit level, and a pair of work gloves}
 
         1st Example:
-        {args(1):.}  -> CoolAid loves pizza
-        {args(2):.}  -> Yesterday he ordered a large Pepperoni Feast with - extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+        {args(1):.}  -> Coolaid is setting up the table
+        {args(2):.}  -> So, he grabbed - a cordless drill, some screws, a spirit level, and a pair of work gloves
         {args(3):.}  -> Would return the entire string since there is no 3rd element.
 
         2nd Example:
-        {args(1):-}  -> CoolAid loves pizza. Yesterday he ordered a large Pepperoni Feast with
-        {args(2):-}  -> extra cheese, spicy sausage, mushrooms, olives, and jalapenos
+        {args(1):-}  -> Coolaid is setting up the table. So, he grabbed
+        {args(2):-}  -> a cordless drill, some screws, a spirit level, and a pair of work gloves
 
     .. note::
         - In the 1st example, the custom delimiter is ``.``, hence the string is split by ``.`` leaving 2 elements.
@@ -188,7 +188,20 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {part(2):,}  -> C
 
         Another Example:
-        
+        # What if you want to parse through the things that Coolaid grabbed?
+        # If you look closely the "-" delimiter is placed conviently to separate the items. So, we'll use it:
+    
+    .. code-block:: yaml
+
+        {=(args):Coolaid is setting up the table. So, he grabbed - a cordless drill, some screws, a spirit level, and a pair of work gloves}
+        {=(items):{args(2):-}}
+        # "{args(2):-}" splits "args" by "-" and returns the 2nd element -> "a cordless drill, some screws, a spirit level, and a pair of work gloves"
+        # Therefore, "items" = "a cordless drill, some screws, a spirit level, and a pair of work gloves"
+        {items(1):,}  -> a cordless drill
+        {items(2):,}  -> some screws
+        {items(3):,}  -> a spirit level
+        {items(4):,}  -> and a pair of work gloves
+
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("=", "assign", "let", "var")
