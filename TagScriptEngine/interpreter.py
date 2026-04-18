@@ -482,8 +482,8 @@ class AsyncInterpreter(Interpreter):
         """
         Asynchronously process a given TagScript string.
 
-        This method has no additional attributes from the ``Interpreter`` class.
-        See ``Interpreter.process`` for full documentation.
+        This method has no additional attributes from the `Interpreter` class.
+        See `Interpreter.process` for full documentation.
         """
         response = Response(variables=seed_variables, extra_kwargs=kwargs)
         node_ordered_list = build_node_tree(message)
