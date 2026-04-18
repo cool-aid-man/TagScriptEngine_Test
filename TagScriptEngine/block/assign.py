@@ -31,17 +31,19 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     **Examples:**
     
-    .. code-block:: python
+    .. code-block:: yaml
 
         {=(message1):Hi there! How are you?}
         {=(message2):It's a beautiful day today!}
         {=(message3):Did you know that TagScript is a powerful tool?}
+        {=(message4):}
 
         Now, call the variables by their names:
         {message1} # Hi there! How are you?
         {message2} # It's a beautiful day today!
         {message3} # Did you know that TagScript is a powerful tool?
-
+        
+        More example:
         {=(prefix):!}
         The prefix here is `{prefix}`.
         # The prefix here is `!`.
@@ -50,35 +52,50 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         {if({day}==Wednesday):It's Wednesday my dudes!|The day is {day}.}
         # The day is Monday.
 
-    .. important::
+    .. caution::
         - You can name variables with **anything** ``except`` existing block names or aliases.
         - They will ``not`` reference the value, if the name is the same as an existing block name or alias.
     
     ----
     
-    .. important:: How Argument Parsing Works
+    .. important:: How Argument Parsing Works - In Detail
 
-    Once a variable is assigned, its value can be parsed (split and indexed)
-    to extract specific parts.
+    - A variable is essentially a string that can be treated as a sequence of elements (words, numbers, etc.) when accessed.
+      These **elements** are split using ``delimiters`` (spaces by default) and are indexed sequentially starting from ``1``.
+    - A delimiter is a sequence of one or more characters that are used to split a string into a sequence of elements.
+    - Once a variable is assigned, its value can be referenced and ``parsed`` (split and indexed)
+      to extract ``specific`` parts. Let's take a look at **how** it works.
+    
+    ----
+    
+    1. **Basic Token Access**
 
-    **Simple — Basic Token Access**
+    .. note::
+    .. warning::
+    .. tip::
+    .. important::
+    .. hint::
+    .. caution::
+    .. danger::
+    .. error::
+    .. attention::
 
-    ``{variable(n)}`` splits the stored value by __**spaces**__ and returns the
-    ``n``-th token. Indexing is __**1-based**__:
+    ``{variable(n)}`` splits the stored value by ``spaces`` and returns the
+    ``n``-th token. Indexing is ``1-based``:
 
     ::
 
-        {=(msg):Hello world foo bar}
+        {=(msg):Hello }
         {msg(1)}  -> Hello
         {msg(2)}  -> world
 
-    ``0`` is special and returns the **last** element:
+    ``0`` is special and returns the ``last`` element:
 
     ::
 
         {msg(0)}  -> bar
 
-    **Advanced — Negative Indexing, Ranges & Custom Delimiters**
+    2. **Negative Indexing, Ranges & Custom Delimiters**
 
     Negative indices count **backwards** from the end (``-1`` = second-to-last):
 
