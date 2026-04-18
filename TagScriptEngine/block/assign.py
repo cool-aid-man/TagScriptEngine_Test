@@ -192,7 +192,7 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
         Another Example:
         # What if you want to parse through the things that Coolaid grabbed?
-        # If you look closely the "-" delimiter is placed conviently to separate the items. So, we'll use it:
+        # If you look closely the "-" delimiter is placed conveniently to separate the items. So, we'll use it:
     
         {=(args):Coolaid is setting up the table. So, he grabbed - a cordless drill, some screws, a spirit level, and a pair of work gloves}
         {=(items):{args(2):-}}
