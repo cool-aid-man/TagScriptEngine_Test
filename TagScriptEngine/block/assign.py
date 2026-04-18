@@ -70,14 +70,14 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     
     1. **Basic Token Access**
 
-    .. note::
-    .. warning::
-    .. tip::
-    .. important::
-    .. hint::
-    .. caution::
-    .. danger::
-    .. error::
+    .. note:: aa
+    .. warning:: aa
+    .. tip:: aa
+    .. important:: aa
+    .. hint:: aa
+    .. caution:: aa
+    .. danger:: aa
+    .. error:: aa
     .. attention::
 
     ``{variable(n)}`` splits the stored value by ``spaces`` and returns the
