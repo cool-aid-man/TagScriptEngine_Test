@@ -44,8 +44,8 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         
         More example:
         {=(prefix):!}
-        The prefix here is ``{prefix}``.
-        # The prefix here is ``!``.
+        The prefix here is `{prefix}`.
+        # The prefix here is `!`.
 
         {assign(day):Monday}
         {if({day}==Wednesday):It's Wednesday my dudes!|The day is {day}.}
@@ -72,7 +72,6 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
     
     Example
         - "Coolaid is setting up the table. So, he grabbed - a cordless drill, some screws, a spirit level, and a pair of work gloves"
-
     - So, our ``argument`` or ``args`` in short, would be:
 
     .. code-block:: yaml
