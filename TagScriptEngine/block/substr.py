@@ -39,25 +39,28 @@ class SubstringBlock(verb_required_block(True, parameter=True)):  # type: ignore
 
         {substr(7):Hello, World!}
         # World!
+        Explanation:
+        # - Skips up to index 7 ("Hello, ") and starts at "W" (index 7). As 7th index is inclusive.
 
         {substr(1-4):Hello}
         # ell
         Explanation: 
-        # - Skips the first 1 character ("H") and starts at "e".
-        # - Stops at index 4 (exclusive), so it doesn't include "o".
+        # - Skips the first character ("H" at index 0) and starts at "e" (index 1).
+        # - Stops at index 4 (exclusive), so it doesn't include "o" (index 4).
 
         {substr(7-12):Hello, World!}
         # World
 
         {substr(7):TagScript is powerful}
         # pt is powerful
-        
         Explanation:
-        # - Skips the first 7 characters ("TagScri") and starts at "pt". 
+        # - Skips up to index 7 ("TagScri") and starts at "pt" (index 7).
         # - Indexing: T(0)a(1)g(2)S(3)c(4)r(5)i(6)p(7). So at 7 it starts at pt.
 
     .. note::
-        - The substring block is ``0``-indexed.
+
+        - For Single Index: Starting index is ``inclusive`` to the end of the string.
+        - For Range: Starting index is ``inclusive``, while the ending index is ``exclusive``.
         - Negative indices are not supported.
 
     """
