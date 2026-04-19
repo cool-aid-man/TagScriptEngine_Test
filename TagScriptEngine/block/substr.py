@@ -14,6 +14,14 @@ class SubstringBlock(verb_required_block(True, parameter=True)):  # type: ignore
     The substring block extracts a specific portion of the payload text using ``0``-based indexing.
     It supports both a single starting index and a specific range of characters.
 
+    .. important::
+    
+        **Behavior:**
+        
+        - If a single ``index`` is provided, it returns all characters from that position to the end 
+          (counting from the start).
+        - From ``nth`` position (index) to end.
+
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("substr", "substring")
