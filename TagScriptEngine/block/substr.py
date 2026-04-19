@@ -11,17 +11,19 @@ __all__: Tuple[str, ...] = ("SubstringBlock",)
 
 class SubstringBlock(verb_required_block(True, parameter=True)):  # type: ignore
     """
-    The substring block extracts a specific portion of the payload text using 0-based indexing.
+    The substring block extracts a specific portion of the payload text using ``0``-based indexing.
     It supports both a single starting index and a specific range of characters.
 
     .. important::
     
         **Behavior:**
         
-        - If a single index is provided, it returns all characters from that position to the end 
+        - If a single ``index`` is provided, it returns all characters from that position to the end 
           (counting from the start).
+        - From ``nth`` -> end.
+
         - If a range is provided using ``-`` (e.g., ``0-5``), it returns the characters from 
-          the start position up to, but not including, the end position.
+          the ``start`` index to the ``end`` index but **without** including the ``end``th index.
 
     **Usage:** ``{substr(<start[-end]>):<text>}``
 
@@ -36,19 +38,21 @@ class SubstringBlock(verb_required_block(True, parameter=True)):  # type: ignore
         {substr(7):Hello, World!}
         # World!
 
-        {substr(0-5):Hello, World!}
-        # Hello
-
-        {substr(-6):Hello, World!}
-        # World!
+        {substr(1-4):Hello}
+        # ell
+        Explanation: 
+        # - Skips the first 1 character ("H") and starts at "e".
+        # - Stops at index 4 (exclusive), so it doesn't include "o".
 
         {substr(7-12):Hello, World!}
         # World
 
         {substr(7):TagScript is powerful}
-        # is powerful
-        # Explanation: Skips the first 7 characters ("TagScri") and starts at "pt". 
-        # Indexing: T(0)a(1)g(2)S(3)c(4)r(5)i(6)p(7). So at 7 it starts at pt.
+        # pt is powerful
+        
+        Explanation:
+        # - Skips the first 7 characters ("TagScri") and starts at "pt". 
+        # - Indexing: T(0)a(1)g(2)S(3)c(4)r(5)i(6)p(7). So at 7 it starts at pt.
 
     .. note::
         - The substring block is ``0``-indexed.
