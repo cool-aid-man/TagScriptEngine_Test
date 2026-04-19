@@ -22,6 +22,9 @@ class SubstringBlock(verb_required_block(True, parameter=True)):  # type: ignore
           (counting from the start).
         - From ``nth`` position (index) to end.
 
+        - If a range is provided using ``-`` (e.g., ``0-5``), it returns the characters from 
+          the ``start`` index to the ``end`` index but **without** including the ``end``th index.
+
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("substr", "substring")
