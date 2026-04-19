@@ -32,7 +32,8 @@ class CycleBlock(verb_required_block(True, payload=True, parameter=True)):  # ty
 
     **Parameter:** index
 
-    **Examples:** ::
+    **Examples:**
+    .. code-block:: yaml
 
         {cycle(1):Cake,Candy,Chips,Cookies,Donut}
         # Candy
@@ -45,8 +46,14 @@ class CycleBlock(verb_required_block(True, payload=True, parameter=True)):  # ty
         # 0
         # (3 modulo 3 = 0. Index 0 is "0".)
 
+        Negative indices:
         {cycle(-1):Apple,Banana,Cherry}
         # Cherry
+
+        {cycle(-69):Charlie,Aid,Bob,Dave,Eve,Phen,Steve,Tom,Wendy,Xavier}
+        # Aid
+        # (-69 modulo 10 = 1. Index 1 is "Aid".)
+
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("cycle",)
