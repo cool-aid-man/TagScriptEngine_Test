@@ -32,9 +32,7 @@ class CycleBlock(verb_required_block(True, payload=True, parameter=True)):  # ty
 
     **Parameter:** index
 
-    **Examples:**
-    
-    .. code-block:: yaml
+    **Examples:** ::
 
         {cycle(1):Cake,Candy,Chips,Cookies,Donut}
         # Candy
