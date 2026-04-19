@@ -11,16 +11,25 @@ __all__: Tuple[str, ...] = ("SubstringBlock",)
 
 class SubstringBlock(verb_required_block(True, parameter=True)):  # type: ignore
     """
-    The substring block extracts a portion of the payload starting from the given index.
-    If a range is provided using ``-``, it returns the characters between the start and end positions.
+    The substring block extracts a specific portion of the payload text using 0-based indexing.
+    It supports both a single starting index and a specific range of characters.
+
+    .. important::
+    
+        **Behavior:**
+        
+        - If a single index is provided, it returns all characters from that position to the end 
+          (counting from the start).
+        - If a range is provided using ``-`` (e.g., ``0-5``), it returns the characters from 
+          the start position up to, but not including, the end position.
 
     **Usage:** ``{substr(<start[-end]>):<text>}``
 
     **Aliases:** ``substring``
 
-    **Payload:** text
+    **Payload:** text (to extract from)
 
-    **Parameter:** start index, or start-end range
+    **Parameter:** A single integer for start, or a hyphenated range (``start-end``).
 
     **Examples:** ::
 
@@ -30,8 +39,21 @@ class SubstringBlock(verb_required_block(True, parameter=True)):  # type: ignore
         {substr(0-5):Hello, World!}
         # Hello
 
+        {substr(-6):Hello, World!}
+        # World!
+
         {substr(7-12):Hello, World!}
         # World
+
+        {substr(7):TagScript is powerful}
+        # is powerful
+        # Explanation: Skips the first 7 characters ("TagScri") and starts at "pt". 
+        # Indexing: T(0)a(1)g(2)S(3)c(4)r(5)i(6)p(7). So at 7 it starts at pt.
+
+    .. note::
+        - The substring block is ``0``-indexed.
+        - Negative indices are not supported.
+
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("substr", "substring")
