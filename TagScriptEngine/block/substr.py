@@ -33,7 +33,9 @@ class SubstringBlock(verb_required_block(True, parameter=True)):  # type: ignore
 
     **Parameter:** A single integer for start, or a hyphenated range (``start-end``).
 
-    **Examples:** ::
+    **Examples:**
+
+    .. code-block:: yaml
 
         {substr(7):Hello, World!}
         # World!
