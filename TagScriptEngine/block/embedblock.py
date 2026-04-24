@@ -125,12 +125,12 @@ class EmbedBlock(Block):
 
     .. important::
         - `Embed Limits are: <https://docs.discord.com/developers/resources/message#embed-object-embed-limits>`_
-          - Title: 256 characters
-          - Description: 4096 characters
-          - Footer: 2048 characters
-          - Author: 256 characters
-          - Field name: 256 characters
-          - Field value: 1024 characters
+            - Title: 256 characters
+            - Description: 4096 characters
+            - Footer: 2048 characters
+            - Author: 256 characters
+            - Field name: 256 characters
+            - Field value: 1024 characters
         - The total length of the embed must not exceed 6000 characters.
 
     **Usage:** ``{embed(<json>)}``
