@@ -133,6 +133,34 @@ class EmbedBlock(Block):
             - Field value: 1024 characters
         - The total length of the embed must not exceed 6000 characters.
 
+    **Usage:** ``{embed(<json>)}``
+
+    **Payload:** None
+
+    **Parameter:** json
+
+    **Examples:** 
+    
+    .. code-block:: yaml
+
+        Example 1:
+        {embed({"title":"Hello!", "description":"This is a test embed."})}
+
+        Example 2:
+        {embed({
+            "title":"Here's a random duck!",
+            "image":{"url":"https://random-d.uk/api/randomimg"},
+            "color":15194415,
+            "fields": [
+                {
+                    "name": "Fun Fact",
+                    "value": "Ducks are birds that are well-adapted to life in and around water.",
+                    "inline": false
+                }
+            ]
+        })}
+
+    **Manual**
 
 
     """
