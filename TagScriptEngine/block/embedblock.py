@@ -124,7 +124,7 @@ class EmbedBlock(Block):
     embed JSON.
 
     .. important::
-        - Embed limits are: https://docs.discord.com/developers/resources/message#embed-object-embed-limits
+        - Embed limits are: :ref:`Embed Limits <embed_limits>`
         - The total length of the JSON must not exceed 6000 characters.
 
     **Usage:** ``{embed(<json>)}``
