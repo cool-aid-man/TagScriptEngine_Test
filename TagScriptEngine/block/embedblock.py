@@ -162,6 +162,42 @@ class EmbedBlock(Block):
 
     **Manual**
 
+    The following embed attributes can be set manually:
+
+    *   ``title``
+    *   ``description``
+    *   ``color``
+    *   ``url``
+    *   ``thumbnail``
+    *   ``image``
+    *   ``author``
+    *   ``footer``
+    *   ``field`` - (See below)
+
+    Adding a field to an embed requires the payload to be split by ``;;``,
+    ``|`` or ``~`` into either 2 or 3 parts. The first part is the name
+    of the field, the  second is the text of the field, and the third
+    optionally specifies  whether the field should be inline.
+
+    **Usage:** ``{embed(<attribute>):<value>}``
+
+    **Payload:** value
+
+    **Parameter:** attribute
+
+    **Examples:** ::
+
+        {embed(color):#37b2cb}
+        {embed(title):Rules}
+        {embed(description):Follow these rules to ensure a good experience in our server!}
+        {embed(field):Rule 1|Respect everyone you speak to.|false}
+        {embed(author):Mod Team|{author(avatar)}}
+        {embed(footer):Thanks for reading!|{guild(icon)}}
+
+    Both methods can be combined to create an embed in a tag.
+    The following tagscript uses JSON to create an embed with fields and later
+    set the embed title.
+
 
     """
 
