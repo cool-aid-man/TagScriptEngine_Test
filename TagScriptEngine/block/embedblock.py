@@ -123,6 +123,10 @@ class EmbedBlock(Block):
     Multiple embed generators are available online to visualize and generate
     embed JSON.
 
+    .. important::
+        - Embed limits are: https://docs.discord.com/developers/resources/message#embed-object-embed-limits
+        - The total length of the JSON must not exceed 6000 characters.
+
     **Usage:** ``{embed(<json>)}``
 
     **Payload:** None
