@@ -203,7 +203,19 @@ class EmbedBlock(Block):
         - Since blocks are processed in **order**, the ``JSON`` block **must** come **before** any manual attribute blocks.
         - The manual attributes are used to ``modify`` or ``add`` to the embed created by the ``JSON`` block.
 
+    .. code-block:: yaml
 
+        {embed({
+            "description": "This is a test description.",
+            "fields": [
+                {
+                    "name": "Field 1",
+                    "value": "field description",
+                    "inline": false
+                }
+            ]
+        })}
+        {embed(title):My embed title}
 
     """
 
