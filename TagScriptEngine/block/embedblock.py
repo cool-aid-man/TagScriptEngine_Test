@@ -198,6 +198,12 @@ class EmbedBlock(Block):
     The following tagscript uses JSON to create an embed with fields and later
     set the embed title.
 
+    .. caution::
+        - The ``JSON`` block acts as a base for the embed.
+        - Since blocks are processed in **order**, the ``JSON`` block **must** come **before** any manual attribute blocks.
+        - The manual attributes are used to ``modify`` or ``add`` to the embed created by the ``JSON`` block.
+
+
 
     """
 
