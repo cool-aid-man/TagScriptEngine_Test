@@ -59,7 +59,9 @@ def set_dynamic_url(embed: Embed, attribute: str, value: str) -> None:
 
 def add_field(embed: Embed, _: str, payload: str) -> None:
     if (data := helper_split(payload, maxsplit=2, double_semicolon=True)) is None:  # type: ignore
-        raise EmbedParseError("`add_field` payload was not split by ;;, |, or ~")
+        raise EmbedParseError(
+            "`add_field` payload was not split by `;;` (double semicolon), `|` (pipe), or `~` (tilde)"
+        )
     try:
         name, value, _inline = data
         inline = implicit_bool(_inline)
