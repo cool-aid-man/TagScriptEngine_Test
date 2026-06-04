@@ -30,8 +30,8 @@ class RedCommandAdapter(SimpleAdapter["Command"]):
             raise ImportError(
                 "A Red-DiscordBot instance is required to use this.", name="redbot"
             )
-        super().__init__(base=base)
         self.signature: Optional[str] = signature
+        super().__init__(base=base)
 
     def update_attributes(self) -> None:
         command: Command = self.object
@@ -112,8 +112,8 @@ class RedBotAdapter(SimpleAdapter["Red"]):
     def __init__(self, base: Red, *, owner: bool = True) -> None:
         if not _has_redbot:
             raise ImportError("A Red-DiscordBot instance is required to use this.")
-        super().__init__(base=base)
         self.is_owner: bool = owner
+        super().__init__(base=base)
 
     def update_attributes(self) -> None:
         self.user: discord.ClientUser = cast(discord.ClientUser, self.object.user)
