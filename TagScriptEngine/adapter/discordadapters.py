@@ -260,16 +260,27 @@ class MemberAdapter(DiscordAttributeAdapter):
         If the user has boosted, this will be the UTC timestamp of when they did,
         if not this will be empty.
     timed_out
-        If the user is timed out, this will be the UTC timestamp of when they'll be untimed-out,
-        if not timed out this will be empty.
+        If the user is currently timed out, the datetime of when the timeout ends;
+        otherwise ``False``.
     banner
-        The users banner url
+        The user's banner url, if available. Banner data is only present when the
+        member was retrieved via an explicit fetch, so this is usually empty for
+        cached members.
     """
 
     def update_attributes(self) -> None:
         object: discord.Member = cast(discord.Member, self.object)
         avatar_url: str = object.display_avatar.url
         joined_at: datetime.datetime = getattr(object, "joined_at", self.object.created_at)
+        # ``timed_out_until`` always exists on a Member but may be ``None`` or a
+        # past datetime (an expired timeout Discord hasn't cleared yet), so it
+        # must be compared against the current time. Returns ``False`` when the
+        # member isn't currently timed out, rather than rendering literally.
+        timed_out_until: Any = getattr(object, "timed_out_until", None)
+        is_timed_out: bool = bool(timed_out_until) and timed_out_until > discord.utils.utcnow()
+        # ``Member.banner``/``display_banner`` is only populated when the member
+        # was retrieved via an explicit fetch; it is ``None`` for cached members.
+        banner: Any = getattr(object, "display_banner", None) or getattr(object, "banner", None)
         additional_attributes: Dict[str, Any] = {
             "color": object.color,
             "colour": object.color,
@@ -282,8 +293,8 @@ class MemberAdapter(DiscordAttributeAdapter):
             "bot": object.bot,
             "top_role": getattr(object, "top_role", ""),
             "boost": getattr(object, "premium_since", ""),
-            "timed_out": getattr(object, "timed_out_until", ""),
-            "banner": object.banner.url if object.banner else "",
+            "timed_out": timed_out_until if is_timed_out else False,
+            "banner": banner.url if banner else "",
         }
         if roleids := getattr(self.object, "_roles", None):
             additional_attributes["roleids"] = " ".join(str(r) for r in roleids)
