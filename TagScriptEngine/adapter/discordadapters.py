@@ -370,9 +370,6 @@ class ChannelAdapter(DiscordAttributeAdapter):
         If no category channel, this will return empty.
     jump_url
         A link to the channel.
-
-    .. versionchanged:: 3.2.0
-        Added ``jump_url`` as a parameter.
     """
 
     def update_attributes(self) -> None:
@@ -440,10 +437,6 @@ class GuildAdapter(DiscordAttributeAdapter):
         A link to the server's invite splash.
     banner
         A link to the server's banner.
-
-    .. versionchanged:: 3.2.0
-        Added ``mfa``, ``boosters``, ``boost_level``,
-        ``discovery_splash``, ``invite_splash`` & ``banner``.
     """
 
     def update_attributes(self) -> None:
