@@ -263,9 +263,11 @@ class MemberAdapter(DiscordAttributeAdapter):
         If the user is currently timed out, the datetime of when the timeout ends;
         otherwise ``False``.
     banner
-        The user's banner url, if available. Banner data is only present when the
-        member was retrieved via an explicit fetch, so this is usually empty for
-        cached members.
+        The user's banner url, if available. A banner is not delivered over the
+        gateway, so the bare engine only sees it when the member was retrieved
+        via an explicit REST fetch - otherwise this is empty for cached members.
+        The Tags cog resolves it lazily (fetching only when a tag uses ``banner``,
+        with caching and a per-user cooldown), so there it is populated on demand.
     """
 
     def update_attributes(self) -> None:
