@@ -26,9 +26,9 @@ __all__: Tuple[str, ...] = ("RedCommandAdapter", "RedBotAdapter")
 
 class RedCommandAdapter(SimpleAdapter["Command"]):
     """
-    Exposes attributes of a Red command. With no parameter it returns the
-    command's qualified name. This adapter has no default block name of its own;
-    the Tags cog surfaces it through the ``{commandinfo}`` block.
+    The ``{commandinfo}`` block reads a command's metadata and returns it as
+    text. Unlike the :ref:`Command Block`, it does **not** run the command.
+    See the attribute list below.
 
     **Usage:** ``{commandinfo([attribute]):<command>}``
 
@@ -151,7 +151,7 @@ class RedBotAdapter(SimpleAdapter["Red"]):
         Percentage of the bot's members that are cached/chunked (rounded to two
         decimals); ``0`` when no member counts are available.
 
-    - Attributes marked ``(*)`` are owner-only and return nothing for other users.
+    Attributes marked ``(*)`` are owner-only and return nothing for other users.
     """
 
     # Attributes that require iterating the whole guild/member cache. They are
