@@ -25,6 +25,33 @@ __all__: Tuple[str, ...] = ("RedCommandAdapter", "RedBotAdapter")
 
 
 class RedCommandAdapter(SimpleAdapter["Command"]):
+    """
+    Exposes attributes of a Red command. With no parameter it returns the
+    command's qualified name. This adapter has no default block name of its own;
+    the Tags cog surfaces it through the ``{commandinfo}`` block.
+
+    **Usage:** ``{commandinfo([attribute]):<command>}``
+
+    **Payload:** command (supplied by the block)
+
+    **Parameter:** attribute, None
+
+    Attributes
+    ----------
+    name
+        The command's name.
+    qualified_name
+        The command's full name, including any parent groups.
+    cog_name
+        The name of the cog the command belongs to.
+    description
+        The command's description.
+    aliases
+        The command's aliases, or ``None`` if it has none.
+    signature
+        The command's argument signature, when supplied.
+    """
+
     def __init__(self, base: Command, *, signature: Optional[str] = None) -> None:
         if not _has_redbot:
             raise ImportError(
@@ -110,8 +137,7 @@ class RedBotAdapter(SimpleAdapter["Red"]):
         Percentage of the bot's members that are cached/chunked (rounded to two
         decimals); ``0`` when no member counts are available.
 
-    .. warning::
-        Attributes denoting ``(*)`` can only be used by the bot owner.
+    Attributes marked ``(*)`` are owner-only and return nothing for other users.
     """
 
     # Attributes that require iterating the whole guild/member cache. They are
