@@ -111,8 +111,13 @@ class RedBotAdapter(SimpleAdapter["Red"]):
         decimals); ``0`` when no member counts are available.
 
     .. warning::
-    
-        Attributes denoting ``(*)`` can only be used by the bot owner.
+        - Attributes denoting ``(*)`` can only be used by the bot owner.
+
+    .. note::
+        - In the 1st example, the custom delimiter is ``.``, hence the string is split by ``.`` leaving 2 elements.
+        - In the 2nd example, the custom delimiter is ``-``, hence the string is split by ``-`` leaving 2 elements.
+        - Since in both the examples, there are ``2 elements``, so ``args(3)`` would  return the entire string.
+          Because the index ``3rd`` element is out of bounds.
     """
 
     # Attributes that require iterating the whole guild/member cache. They are
