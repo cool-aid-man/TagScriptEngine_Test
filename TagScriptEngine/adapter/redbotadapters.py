@@ -137,7 +137,7 @@ class RedBotAdapter(SimpleAdapter["Red"]):
         Percentage of the bot's members that are cached/chunked (rounded to two
         decimals); ``0`` when no member counts are available.
 
-    Attributes marked ``(*)`` are owner-only and return nothing for other users.
+    - Attributes marked ``(*)`` are owner-only and return nothing for other users.
     """
 
     # Attributes that require iterating the whole guild/member cache. They are
