@@ -103,7 +103,6 @@ class DiscordAttributeAdapter(
     ]
 ):
     """
-    .. versionadded:: 3.2.0
     """
 
     def __init__(
@@ -191,7 +190,6 @@ class UserAdapter(DiscordAttributeAdapter):
     avatar_decoration
         A link to the user's avatar decoration.
 
-    .. versionadded:: 3.2.0
     """
 
     def update_attributes(self) -> None:
@@ -328,7 +326,6 @@ class DMChannelAdapter(DiscordAttributeAdapter):
     jump_url
         A link to the channel.
 
-    .. versionadded:: 3.2.0
     """
 
     def update_attributes(self) -> None:
@@ -515,7 +512,6 @@ class RoleAdapter(DiscordAttributeAdapter):
     position
         The role's position.
 
-    .. versionadded:: 3.2.0
     """
 
     def update_attributes(self) -> None:
@@ -552,7 +548,6 @@ class DiscordObjectAdapter(Adapter):
     timestamp
         The object's creation date as a UTC timestamp.
 
-    .. versionadded:: 3.2.0
     """
 
     __slots__: Tuple[str, ...] = ("object", "_attributes", "_methods")
