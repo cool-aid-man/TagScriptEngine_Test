@@ -111,6 +111,7 @@ class RedBotAdapter(SimpleAdapter["Red"]):
         decimals); ``0`` when no member counts are available.
 
     .. warning::
+    
         Attributes denoting ``(*)`` can only be used by the bot owner.
     """
 
