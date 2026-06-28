@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import datetime
-from typing import Any, Dict, Optional, Tuple, cast
+from typing import Any, Optional, Tuple, cast
 
 import discord
 
@@ -81,13 +81,17 @@ class RedBotAdapter(SimpleAdapter["Red"]):
     discriminator
         The bot's discriminator.
     nick
-        The bot's nickname, if they have one, else their username.
+        The bot's global display name. This is not a per-server nickname: the
+        bot user has no guild context here, so a server-specific nick is not
+        available through this block.
     created_at
         The bot's creation date.
     timestamp
         The bot's creation date as a UTC timestamp.
     mention
         A formatted text that pings the bot.
+    avatar
+        A link to the bot's avatar, which can be used in embeds.
     verified
         If the bot is verified or not.
     shard_count (*)
@@ -103,11 +107,24 @@ class RedBotAdapter(SimpleAdapter["Red"]):
     unique_users (*)
         The bot's unique user count.
     percentage_chunked (*)
-        Percentage of chunked guilds the bot has.
+        Percentage of the bot's members that are cached/chunked (rounded to two
+        decimals); ``0`` when no member counts are available.
 
     .. warning::
         Attributes denoting ``(*)`` can only be used by the bot owner.
     """
+
+    # Attributes that require iterating the whole guild/member cache. They are
+    # restricted to the bot owner and resolved lazily (see ``get_value``).
+    OWNER_ATTRIBUTES: Tuple[str, ...] = (
+        "shard_count",
+        "servers",
+        "channels",
+        "visible_users",
+        "total_users",
+        "unique_users",
+        "percentage_chunked",
+    )
 
     def __init__(self, base: Red, *, owner: bool = True) -> None:
         if not _has_redbot:
@@ -126,35 +143,54 @@ class RedBotAdapter(SimpleAdapter["Red"]):
                 "name": self.user.name,
                 "discriminator": self.user.discriminator,
                 "nick": self.user.display_name,
-                "mention": self.user.display_avatar.url,
+                "mention": self.user.mention,
+                "avatar": (self.user.display_avatar.url, False),
                 "created_at": created_at,
                 "timestamp": int(created_at.timestamp()),
                 "verified": self.user.verified,
             }
         )
-        if self.is_owner:
-            visible_users: int = sum(len(g.members) for g in self.object.guilds)
-            total_users: int = sum(
-                g.member_count if g.member_count else 0 for g in self.object.guilds
-            )
-            owner_attributes: Dict[str, Any] = {
-                "shard_count": humanize_number(self.object.bot.shard_count),
-                "servers": humanize_number(len(self.object.guilds)),
-                "channels": humanize_number(sum(len(g.channels) for g in self.object.guilds)),
-                "visible_users": humanize_number(visible_users),
-                "total_users": humanize_number(total_users),
-                "unique_users": humanize_number(len(self.object.users)),
-                "percentage_chunked": visible_users / total_users * 100,
-            }
-            self._attributes.update(owner_attributes)
+        # Owner-only stats are intentionally NOT computed here. They require
+        # scanning every guild and member, which is wasteful when a tag only
+        # uses e.g. {bot(name)}. They are resolved lazily, once, in get_value.
+
+    def _compute_owner_attribute(self, name: str) -> Any:
+        bot: Red = self.object
+        if name == "shard_count":
+            # ``shard_count`` is None on an unsharded bot.
+            return humanize_number(bot.shard_count or 1)
+        if name == "servers":
+            return humanize_number(len(bot.guilds))
+        if name == "channels":
+            return humanize_number(sum(len(g.channels) for g in bot.guilds))
+        if name == "unique_users":
+            return humanize_number(len(bot.users))
+        visible_users: int = sum(len(g.members) for g in bot.guilds)
+        if name == "visible_users":
+            return humanize_number(visible_users)
+        total_users: int = sum(g.member_count or 0 for g in bot.guilds)
+        if name == "total_users":
+            return humanize_number(total_users)
+        if name == "percentage_chunked":
+            # Guard against a bot in no guilds / with no counted members.
+            return round(visible_users / total_users * 100, 2) if total_users else 0
+        return None
 
     def get_value(self, ctx: Verb) -> str:
         should_escape: bool = False
         if ctx.parameter is None:
             return_value: str = "{0.name}#{0.discriminator}".format(self.user)
         else:
+            parameter: str = ctx.parameter
+            if parameter in self.OWNER_ATTRIBUTES:
+                # Owner-only: hidden from non-owners, computed on demand (and
+                # cached in ``_attributes``) the first time an owner asks for it.
+                if not self.is_owner:
+                    return  # type: ignore
+                if parameter not in self._attributes:
+                    self._attributes[parameter] = self._compute_owner_attribute(parameter)
             try:
-                value: Any = self._attributes[ctx.parameter]
+                value: Any = self._attributes[parameter]
             except KeyError:
                 return  # type: ignore
             if isinstance(value, tuple):
