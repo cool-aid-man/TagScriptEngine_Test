@@ -45,11 +45,17 @@ class RedCommandAdapter(SimpleAdapter["Command"]):
     cog_name
         The name of the cog the command belongs to.
     description
-        The command's description.
+        The command's description. Most commands leave this unset, so it falls
+        back to the help text's first line (``short_doc``) when empty.
+    short_doc
+        The first line of the command's help text.
+    help
+        The command's full help text (its docstring).
     aliases
         The command's aliases, or ``None`` if it has none.
     signature
-        The command's argument signature, when supplied.
+        The command's argument signature. Empty for commands that take no
+        arguments.
     """
 
     def __init__(self, base: Command, *, signature: Optional[str] = None) -> None:
@@ -62,11 +68,19 @@ class RedCommandAdapter(SimpleAdapter["Command"]):
 
     def update_attributes(self) -> None:
         command: Command = self.object
+        # ``description`` is the ``description=`` kwarg, which almost no command
+        # sets - the docstring goes to ``help`` (and ``short_doc`` is its first
+        # line). Fall back to the help text so {commandinfo(description)} returns
+        # something useful instead of an empty string.
+        short_doc: str = getattr(command, "short_doc", "") or ""
+        description: str = getattr(command, "description", "") or short_doc
         self._attributes.update(
             {
                 "name": command.name,
                 "cog_name": getattr(command, "cog_name", None),
-                "description": getattr(command, "description", None),
+                "description": description,
+                "short_doc": short_doc,
+                "help": getattr(command, "help", None),
                 "aliases": humanize_list(list(getattr(command, "aliases", []))) or "None",
                 "qualified_name": command.qualified_name,
                 "signature": self.signature,
