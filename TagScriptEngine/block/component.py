@@ -90,7 +90,7 @@ class ComponentBlock(Block):
 
     **Usage:** ``{component(<attribute>):<value>}``
 
-    **Aliases:** ``cv2``, ``c2``
+    **Aliases:** ``comp``, ``cv2``, ``c2``
 
     **Payload:** value
 
@@ -124,7 +124,7 @@ class ComponentBlock(Block):
 
     """
 
-    ACCEPTED_NAMES: Tuple[str, ...] = ("component", "cv2", "c2")
+    ACCEPTED_NAMES: Tuple[str, ...] = ("component", "comp", "cv2", "c2")
 
     ATTRIBUTES: Tuple[str, ...] = (
         "text",

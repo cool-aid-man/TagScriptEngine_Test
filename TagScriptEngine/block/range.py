@@ -16,7 +16,15 @@ class RangeBlock(verb_required_block(True, payload=True)):  # type: ignore
     The number range is inclusive, so it can pick the starting/ending number as well.
     Using the rangef block will pick a number to the tenth decimal place.
 
-    An optional seed can be provided to the parameter to always choose the same item when using that seed.
+    **Seed:** the parameter is an optional *seed* - any text. Without a
+    seed, a fresh random number is picked on every invocation. With a
+    seed, the pick is **deterministic**: the same seed with the same
+    range always returns the same number, every time, even across
+    restarts. ``{range(5):10-20}`` will return the same number forever -
+    that is by design, not a bug. Use a *variable* seed for results that
+    are stable per-context but different across contexts, e.g.
+    ``{range({user(id)}):1-100}`` gives each user their own fixed roll.
+    Seeded rolls never affect other random blocks in the tag.
 
     **Usage:** ``{range([seed]):<lowest-highest>}``
 

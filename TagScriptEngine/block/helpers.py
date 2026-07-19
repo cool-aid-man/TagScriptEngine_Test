@@ -94,16 +94,16 @@ def helper_parse_if(string: str) -> Optional[bool]:
             spl = string.split("==", 1)
             return spl[0].strip() == spl[1].strip()
         if ">=" in string:
-            spl = string.split(">=")
+            spl = string.split(">=", 1)
             return float(spl[0].strip()) >= float(spl[1].strip())
         if "<=" in string:
-            spl = string.split("<=")
+            spl = string.split("<=", 1)
             return float(spl[0].strip()) <= float(spl[1].strip())
         if ">" in string:
-            spl = string.split(">")
+            spl = string.split(">", 1)
             return float(spl[0].strip()) > float(spl[1].strip())
         if "<" in string:
-            spl = string.split("<")
+            spl = string.split("<", 1)
             return float(spl[0].strip()) < float(spl[1].strip())
     except Exception:
         pass

@@ -135,6 +135,50 @@ class TestHelperParseIf(unittest.TestCase):
         self.assertTrue(helper_parse_if("a==a"))
         self.assertTrue(helper_parse_if("a!=a==a"))
 
+    def test_chained_numeric_comparison_is_invalid(self):
+        # "3>2>1" is not a valid comparison; it must not silently compare
+        # only the first two operands.
+        self.assertIsNone(helper_parse_if("3>2>1"))
+        self.assertTrue(helper_parse_if("3>2"))
+
+
+class TestEmbedBlockMalformedJson(unittest.TestCase):
+    """Non-dict "embed"/non-str "timestamp" keys used to raise ProcessError."""
+
+    def setUp(self):
+        self.engine = Interpreter([block.EmbedBlock()])
+
+    def test_malformed_json_degrades_gracefully(self):
+        for script in (
+            '{embed({"embed":"hi"})}',
+            '{embed({"embed":5})}',
+            '{embed({"timestamp":123})}',
+        ):
+            body = self.engine.process(script).body
+            self.assertIn("Embed Parse Error", body, script)
+
+    def test_valid_embed_still_parses(self):
+        response = self.engine.process('{embed({"title":"hello"})}')
+        self.assertEqual(response.body, "")
+        self.assertEqual(response.actions["embed"].title, "hello")
+
+
+class TestAssignEmptyPayload(unittest.TestCase):
+    """{=(x)} used to store the literal string "None"."""
+
+    def test_assign_without_payload_is_empty(self):
+        engine = Interpreter(
+            [block.AssignmentBlock(), block.LooseVariableGetterBlock()]
+        )
+        self.assertEqual(engine.process("{=(x)}{x}").body, "")
+
+
+class TestComponentCompAlias(unittest.TestCase):
+    def test_comp_alias_accepted(self):
+        engine = Interpreter([block.ComponentBlock()])
+        response = engine.process("{comp(text):hi}")
+        self.assertIn("components_v2", response.actions)
+
 
 if __name__ == "__main__":
     unittest.main()
