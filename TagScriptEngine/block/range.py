@@ -42,15 +42,16 @@ class RangeBlock(verb_required_block(True, payload=True)):  # type: ignore
     def process(self, ctx: Context) -> Optional[str]:
         try:
             spl = cast(str, ctx.verb.payload).split("-")
-            random.seed(ctx.verb.parameter)
+            # use a local RNG when seeded so the process-wide RNG is never reseeded
+            rng = random.Random(ctx.verb.parameter) if ctx.verb.parameter is not None else random
             if cast(str, ctx.verb.declaration).lower() == "rangef":
                 lower: float = float(spl[0])
                 upper: float = float(spl[1])
-                base: float = random.randint(int(lower) * 10, int(upper) * 10) / 10
+                base: float = rng.randint(int(lower) * 10, int(upper) * 10) / 10
                 return str(base)
             else:
                 lower = int(float(spl[0]))
                 upper = int(float(spl[1]))
-                return str(random.randint(lower, upper))
+                return str(rng.randint(lower, upper))
         except Exception:
             return None

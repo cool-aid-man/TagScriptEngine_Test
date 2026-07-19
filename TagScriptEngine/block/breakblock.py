@@ -36,6 +36,8 @@ class BreakBlock(Block):
     ACCEPTED_NAMES: Tuple[str, ...] = ("break", "shortcircuit", "short")
 
     def process(self, ctx: Context) -> Optional[str]:
+        if ctx.verb.parameter is None:
+            return ""
         if helper_parse_if(cast(str, ctx.verb.parameter)):
             ctx.response.body = ctx.verb.payload if ctx.verb.payload != None else ""  # noqa: E711
         return ""

@@ -46,6 +46,7 @@ class RandomBlock(verb_required_block(True, payload=True)):  # type: ignore
             spl = payload.split("~")
         else:
             spl = payload.split(",")
-        random.seed(ctx.verb.parameter)
+        # use a local RNG when seeded so the process-wide RNG is never reseeded
+        rng = random.Random(ctx.verb.parameter) if ctx.verb.parameter is not None else random
 
-        return random.choice(spl)
+        return rng.choice(spl)
