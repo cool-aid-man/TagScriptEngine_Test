@@ -16,8 +16,11 @@ class SleepBlock(Block):
     Like the :ref:`Command Block`, this block does not act while the tagscript is
     being parsed - the whole tagscript is read first, and the pause is recorded
     under the ``sleeps`` response action along with its position in the tag's
-    command list. The host (e.g. a Red cog like `Tags <https://github.com/cool-aid-man/cool-cogs>`_) then replays commands and pauses in
-    order, so a sleep placed between two command blocks delays the second one.
+    command list.
+
+    The host (e.g. a Red cog like `Tags <https://github.com/cool-aid-man/cool-cogs>`_)
+    then replays commands and pauses in order, so a sleep placed between two
+    command blocks delays the second one.
 
     .. important::
         - A sleep paces the tag's **command blocks**. Whether it can also delay
@@ -32,10 +35,13 @@ class SleepBlock(Block):
           ``10 seconds``, and each sleep counts toward that budget.
 
     .. note::
-        - For the `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog, bot-owners can use
-          the ``[p]tagset responsefirst`` command to toggle: whether the tag's **response**
-          (text, embed, or components) lands **before** or **after** (the default) its
-          **commands** (``{command}``/``{c}``).
+        - For `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog, bot-owners
+          can use the ``[p]tagset responsefirst`` command to toggle: whether the
+          tag's **response** (text, embed, or components) lands **before** or
+          **after** (the default) its **commands** (``{command}``/``{c}``).
+        - For `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog, 
+          ``{command}``/``{c}`` blocks **always** run one after another in the order
+          (**sequentially**) they appear in the tagscript.
 
     **Usage:** ``{sleep(<seconds>)}``
 
