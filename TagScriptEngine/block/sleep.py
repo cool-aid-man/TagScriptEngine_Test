@@ -34,8 +34,8 @@ class SleepBlock(Block):
     .. note::
         - For the `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog, bot-owners can use
           the ``[p]tagset responsefirst`` command to toggle: whether the tag's **response**
-          (text, embed, or components) lands **before** or **after** its **commands**
-          (``{command}``/``{c}``).
+          (text, embed, or components) lands **before** or **after** (the default) its
+          **commands** (``{command}``/``{c}``).
 
     **Usage:** ``{sleep(<seconds>)}``
 
