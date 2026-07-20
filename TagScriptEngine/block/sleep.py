@@ -40,8 +40,8 @@ class SleepBlock(Block):
           tag's **response** (text, embed, or components) lands **before** or
           **after** (the default) its **commands** (``{command}``/``{c}``).
         - For `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog, 
-          ``{command}``/``{c}`` blocks **always** run one after another in the order
-          (**sequentially**) they appear in the tagscript.
+          ``{command}``/``{c}`` blocks **always** run one after another 
+          (**sequentially**) in the order they appear in the tagscript.
 
     **Usage:** ``{sleep(<seconds>)}``
 
