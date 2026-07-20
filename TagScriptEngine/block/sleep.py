@@ -16,21 +16,26 @@ class SleepBlock(Block):
     Like the :ref:`Command Block`, this block does not act while the tagscript is
     being parsed - the whole tagscript is read first, and the pause is recorded
     under the ``sleeps`` response action along with its position in the tag's
-    command list. The host (e.g. a Red cog) then replays commands and pauses in
+    command list. The host (e.g. a Red cog like `Tags <https://github.com/cool-aid-man/cool-cogs>`_) then replays commands and pauses in
     order, so a sleep placed between two command blocks delays the second one.
 
     .. important::
         - A sleep paces the tag's **command blocks**. Whether it can also delay
           the tag's *response* is up to the host: if the host posts its response
           **after** running the commands, a sleep written after the last command
-          delays that response (and a tag with no commands simply answers
-          later). If the host posts the response **first**, no sleep can move
-          it, and a sleep with no command after it just idles.
-        - Sleeps cannot be placed between a command and the tag's embed - the
-          response is posted as a single message, either before or after all of
-          the commands.
-        - The combined duration of every sleep in one tag is capped, and each
-          sleep counts toward that budget.
+          delays that response (and a tag with no commands simply answers later).
+          If the host posts the response **first**, no sleep can move it, and a
+          sleep with no command after it just idles.
+        - The tag's **response** (text, embed, or components) is posted as a single
+          message, either before or after all of the commands.
+        - The **combined duration** of every sleep in one tag is capped at 
+          ``10 seconds``, and each sleep counts toward that budget.
+
+    .. note::
+        - For the `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog, bot-owners can use
+          the ``[p]tagset responsefirst`` command to toggle: whether the tag's **response**
+          (text, embed, or components) lands **before** or **after** its **commands**
+          (``{command}``/``{c}``).
 
     **Usage:** ``{sleep(<seconds>)}``
 
