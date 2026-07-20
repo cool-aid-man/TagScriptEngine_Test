@@ -14,7 +14,7 @@ class RangeBlock(verb_required_block(True, payload=True)):  # type: ignore
     """
     The range block picks a random number from a range of numbers seperated by ``-``.
     The number range is inclusive, so it can pick the starting/ending number as well.
-    Using the rangef block will pick a number to the tenth decimal place.
+    Using the ``rangef`` block will pick a number to the tenth decimal place.
 
     **Seed:** the parameter is an optional *seed* - any text. Without a
     seed, a fresh random number is picked on every invocation. With a
@@ -43,6 +43,12 @@ class RangeBlock(verb_required_block(True, payload=True)):  # type: ignore
         {=(height):{rangef:5-7}}
         I am guessing your height is {height}ft.
         # I am guessing your height is 5.3ft.
+        # I am guessing your height is 6.5ft.
+
+        {=(my_number):{range({user(id)}):1-100}}
+        Your lucky number is {my_number}.
+        # Your lucky number is 91.
+        # Returns the same number for 776855156032798761, for the same range (1-100).
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("rangef", "range")
