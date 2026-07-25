@@ -440,5 +440,93 @@ class TestSimpleAdapterDefaults(unittest.TestCase):
         self.assertEqual(adapter._attributes["id"], 1)
 
 
+class TestSlotsAreEffective(unittest.TestCase):
+    """The `_X(Protocol)` bases gave every "slotted" class a __dict__ anyway."""
+
+    def test_core_classes_have_no_dict(self):
+        from TagScriptEngine import IntAdapter, Node, Response, StringAdapter
+
+        for obj in (Verb("{a}"), Node((0, 2)), Response(), StringAdapter("x"), IntAdapter(1)):
+            self.assertFalse(hasattr(obj, "__dict__"), type(obj).__name__)
+
+    def test_undeclared_attribute_is_rejected(self):
+        with self.assertRaises(AttributeError):
+            Verb("{a}").nonsense = 1
+
+    def test_protocol_twins_are_gone(self):
+        from TagScriptEngine import interpreter, verb
+
+        for module, name in [
+            (interpreter, "_Interpreter"),
+            (interpreter, "_Node"),
+            (interpreter, "_Response"),
+            (interpreter, "_Context"),
+            (verb, "_Verb"),
+        ]:
+            self.assertFalse(hasattr(module, name), name)
+
+
+class TestAdapterMissingValue(unittest.TestCase):
+    """Absent attributes rendered as None (raw leak), False, or prose."""
+
+    def setUp(self):
+        from TagScriptEngine.interface import SimpleAdapter
+
+        class Sample(SimpleAdapter):
+            def update_attributes(self):
+                self._attributes.update({"present": "yes", "empty": "", "nothing": None})
+
+        self.adapter = Sample(base="OBJ")
+
+    def test_known_attribute(self):
+        self.assertEqual(self.adapter.get_value(Verb("{x(present)}")), "yes")
+
+    def test_unknown_attribute_is_empty_not_none(self):
+        # None would leave the block unresolved, leaking the raw tagscript.
+        self.assertEqual(self.adapter.get_value(Verb("{x(bogus)}")), "")
+
+    def test_none_valued_attribute_is_empty(self):
+        self.assertEqual(self.adapter.get_value(Verb("{x(nothing)}")), "")
+
+    def test_no_parameter_uses_default(self):
+        self.assertEqual(self.adapter.get_value(Verb("{x}")), "OBJ")
+
+    def test_methods_are_resolved(self):
+        from TagScriptEngine.interface import SimpleAdapter
+
+        class WithMethod(SimpleAdapter):
+            def update_methods(self):
+                self._methods["calls"] = lambda: 42
+
+        self.assertEqual(WithMethod(base="o").get_value(Verb("{x(calls)}")), "42")
+
+
+class TestRangeFloatBounds(unittest.TestCase):
+    """{rangef} truncated its bounds with int(x)*10, dropping the decimals."""
+
+    def setUp(self):
+        self.engine = Interpreter([block.RangeBlock()])
+
+    def test_float_bounds_are_respected(self):
+        seen = {float(self.engine.process("{rangef:5.5-7.5}").body) for _ in range(200)}
+        self.assertGreaterEqual(min(seen), 5.5)
+        self.assertLessEqual(max(seen), 7.5)
+
+    def test_integer_range_unaffected(self):
+        seen = {int(self.engine.process("{range:1-10}").body) for _ in range(200)}
+        self.assertGreaterEqual(min(seen), 1)
+        self.assertLessEqual(max(seen), 10)
+
+
+class TestEmbedFieldErrorShowsValue(unittest.TestCase):
+    """The error printed the Python variable name instead of the bad value."""
+
+    def test_bad_inline_value_is_named(self):
+        engine = Interpreter([block.EmbedBlock()])
+        body = engine.process("{embed(field):a|b|notabool}").body
+        self.assertIn("notabool", body)
+        self.assertNotIn("_inline", body)
+
+
 if __name__ == "__main__":
     unittest.main()

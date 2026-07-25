@@ -5,9 +5,7 @@ from typing import Any, Optional, Tuple, cast
 
 import discord
 
-from ..verb import Verb
 from ..interface import SimpleAdapter
-from ..utils import escape_content
 
 try:
     import redbot  # noqa: F401
@@ -58,6 +56,8 @@ class RedCommandAdapter(SimpleAdapter["Command"]):
         arguments.
     """
 
+    __slots__: Tuple[str, ...] = ("signature",)
+
     def __init__(self, base: Command, *, signature: Optional[str] = None) -> None:
         if not _has_redbot:
             raise ImportError(
@@ -65,6 +65,9 @@ class RedCommandAdapter(SimpleAdapter["Command"]):
             )
         self.signature: Optional[str] = signature
         super().__init__(base=base)
+
+    def default_value(self) -> str:
+        return self.object.qualified_name
 
     def update_attributes(self) -> None:
         command: Command = self.object
@@ -81,25 +84,11 @@ class RedCommandAdapter(SimpleAdapter["Command"]):
                 "description": description,
                 "short_doc": short_doc,
                 "help": getattr(command, "help", None),
-                "aliases": humanize_list(list(getattr(command, "aliases", []))) or "None",
+                "aliases": humanize_list(list(getattr(command, "aliases", []))),
                 "qualified_name": command.qualified_name,
                 "signature": self.signature,
             }
         )
-
-    def get_value(self, ctx: Verb) -> str:
-        should_escape: bool = False
-        if ctx.parameter is None:
-            return_value: str = self.object.qualified_name
-        else:
-            try:
-                value: Any = self._attributes[ctx.parameter]
-            except KeyError:
-                return  # type: ignore
-            if isinstance(value, tuple):
-                value, should_escape = value
-            return_value: str = str(value) if value is not None else None  # type: ignore
-        return escape_content(return_value) if should_escape else return_value
 
 
 class RedBotAdapter(SimpleAdapter["Red"]):
@@ -166,11 +155,16 @@ class RedBotAdapter(SimpleAdapter["Red"]):
         "percentage_chunked",
     )
 
+    __slots__: Tuple[str, ...] = ("is_owner", "user")
+
     def __init__(self, base: Red, *, owner: bool = True) -> None:
         if not _has_redbot:
             raise ImportError("A Red-DiscordBot instance is required to use this.")
         self.is_owner: bool = owner
         super().__init__(base=base)
+
+    def default_value(self) -> str:
+        return "{0.name}#{0.discriminator}".format(self.user)
 
     def update_attributes(self) -> None:
         self.user: discord.ClientUser = cast(discord.ClientUser, self.object.user)
@@ -216,24 +210,12 @@ class RedBotAdapter(SimpleAdapter["Red"]):
             return round(visible_users / total_users * 100, 2) if total_users else 0
         return None
 
-    def get_value(self, ctx: Verb) -> str:
-        should_escape: bool = False
-        if ctx.parameter is None:
-            return_value: str = "{0.name}#{0.discriminator}".format(self.user)
-        else:
-            parameter: str = ctx.parameter
-            if parameter in self.OWNER_ATTRIBUTES:
-                # Owner-only: hidden from non-owners, computed on demand (and
-                # cached in ``_attributes``) the first time an owner asks for it.
-                if not self.is_owner:
-                    return  # type: ignore
-                if parameter not in self._attributes:
-                    self._attributes[parameter] = self._compute_owner_attribute(parameter)
-            try:
-                value: Any = self._attributes[parameter]
-            except KeyError:
-                return  # type: ignore
-            if isinstance(value, tuple):
-                value, should_escape = value
-            return_value: str = str(value) if value is not None else None  # type: ignore
-        return escape_content(return_value) if should_escape else return_value
+    def resolve(self, parameter: str) -> Any:
+        if parameter in self.OWNER_ATTRIBUTES:
+            # Owner-only: hidden from non-owners, computed on demand (and cached
+            # in ``_attributes``) the first time an owner asks for it.
+            if not self.is_owner:
+                return None
+            if parameter not in self._attributes:
+                self._attributes[parameter] = self._compute_owner_attribute(parameter)
+        return super().resolve(parameter)

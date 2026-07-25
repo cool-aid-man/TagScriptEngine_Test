@@ -67,7 +67,7 @@ def add_field(embed: Embed, _: str, payload: str) -> None:
         inline = implicit_bool(_inline)
         if inline is None:
             raise EmbedParseError(
-                "`inline` argument for `add_field` is not a boolean value (_inline)"
+                f"`inline` argument for `add_field` is not a boolean value ({_inline})"
             )
     except ValueError:
         name, value = cast(

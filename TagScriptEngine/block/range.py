@@ -61,7 +61,9 @@ class RangeBlock(verb_required_block(True, payload=True)):  # type: ignore
             if cast(str, ctx.verb.declaration).lower() == "rangef":
                 lower: float = float(spl[0])
                 upper: float = float(spl[1])
-                base: float = rng.randint(int(lower) * 10, int(upper) * 10) / 10
+                # round(x * 10), not int(x) * 10 - truncating first silently
+                # dropped the decimals, so 5.5-7.5 became 5.0-7.0.
+                base: float = rng.randint(round(lower * 10), round(upper * 10)) / 10
                 return str(base)
             else:
                 lower = int(float(spl[0]))

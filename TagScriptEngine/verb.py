@@ -1,29 +1,11 @@
 from __future__ import annotations
 
-from typing import Optional, Protocol, Tuple
+from typing import Optional, Tuple
 
 __all__: Tuple[str, ...] = ("Verb",)
 
 
-class _Verb(Protocol):
-    def __init__(
-        self, verb_string: Optional[str] = None, *, limit: int = 2000, dot_parameter: bool = False
-    ) -> None: ...
-
-    def __parse(self, verb_string: str, limit: int) -> None: ...
-
-    def _parse_paranthesis_parameter(self, i: int, v: str) -> bool: ...
-
-    def _parse_dot_parameter(self, i: int, v: str) -> bool: ...
-
-    def set_payload(self) -> None: ...
-
-    def open_parameter(self, i: int) -> None: ...
-
-    def close_parameter(self, i: int, at_colon: bool = False) -> bool: ...
-
-
-class Verb(_Verb):
+class Verb:
     """
     Represents the passed TagScript block.
 
