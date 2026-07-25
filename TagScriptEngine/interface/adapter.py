@@ -55,9 +55,10 @@ class Adapter(_Adapter):
 class SimpleAdapter(Adapter, Generic[_T]):
     __slots__: Tuple[str, ...] = ("object", "_attributes", "_methods")
 
-    def __init__(self, *, base: _T) -> None:
+    def __init__(self, *, base: _T, defaults: Optional[Dict[str, Any]] = None) -> None:
         self.object: _T = base
-        self._attributes: Dict[str, Any] = {}
+        # Seeded before update_attributes() so a subclass can override them.
+        self._attributes: Dict[str, Any] = dict(defaults) if defaults else {}
         self._methods: Dict[str, Any] = {}
         self.update_attributes()
         self.update_methods()

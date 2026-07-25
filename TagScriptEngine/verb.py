@@ -74,6 +74,13 @@ class Verb(_Verb):
         self.parameter: Optional[str] = None
         self.payload: Optional[str] = None
         self.dot_parameter = dot_parameter
+        # Initialised here too so a blank Verb() is safe to touch; __parse
+        # overwrites them when there is something to parse.
+        self.parsed_string: str = ""
+        self.parsed_length: int = 0
+        self.dec_depth: int = 0
+        self.dec_start: Optional[int] = None
+        self.skip_next: bool = False
         if verb_string is None:
             return
         self.__parse(verb_string, limit)

@@ -391,5 +391,54 @@ class TestRepeatActionBlocksAreConsumed(unittest.TestCase):
         self.assertEqual(response.actions["requires"]["items"], ["first"])
 
 
+class TestShortCutRedirectKeepsPayload(unittest.TestCase):
+    """`{1:,}` dropped its payload, so the custom delimiter never reached the
+    adapter and the value was always split on spaces."""
+
+    def setUp(self):
+        self.engine = Interpreter(
+            [block.ShortCutRedirectBlock("args"), block.LooseVariableGetterBlock()]
+        )
+
+    def run_with(self, script, args):
+        return self.engine.process(script, {"args": StringAdapter(args)}).body
+
+    def test_default_space_delimiter(self):
+        self.assertEqual(self.run_with("{1}", "hello world"), "hello")
+        self.assertEqual(self.run_with("{2}", "hello world"), "world")
+
+    def test_custom_delimiter_survives(self):
+        self.assertEqual(self.run_with("{2:,}", "a,b,c"), "b")
+        self.assertEqual(self.run_with("{3:,}", "a,b,c"), "c")
+
+    def test_blank_verb_state_is_initialised(self):
+        # ShortCutRedirectBlock builds a bare Verb(); touching its parse state
+        # used to raise AttributeError.
+        verb = Verb()
+        self.assertEqual(verb.parsed_string, "")
+        self.assertEqual(verb.dec_depth, 0)
+        self.assertIsNone(verb.dec_start)
+        self.assertFalse(verb.skip_next)
+
+
+class TestSimpleAdapterDefaults(unittest.TestCase):
+    """Base attributes were applied *after* update_attributes(), so a subclass
+    could not override them."""
+
+    def test_subclass_can_override_a_default(self):
+        from TagScriptEngine.interface import SimpleAdapter
+
+        class Overriding(SimpleAdapter):
+            def update_attributes(self):
+                self._attributes["name"] = "subclass"
+
+            def get_value(self, ctx):
+                return self._attributes.get(ctx.parameter)
+
+        adapter = Overriding(base=object(), defaults={"name": "base", "id": 1})
+        self.assertEqual(adapter._attributes["name"], "subclass")
+        self.assertEqual(adapter._attributes["id"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

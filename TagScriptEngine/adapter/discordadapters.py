@@ -116,17 +116,19 @@ class DiscordAttributeAdapter(
             discord.Role,
         ],
     ) -> None:
-        super().__init__(base=base)
         created_at: datetime.datetime = getattr(
             base, "created_at", None
         ) or discord.utils.snowflake_time(base.id)
-        self._attributes.update(
-            {
+        # Passed as defaults, not applied afterwards, so update_attributes() in
+        # a subclass can override them instead of being silently clobbered.
+        super().__init__(
+            base=base,
+            defaults={
                 "id": base.id,
                 "created_at": created_at,
                 "timestamp": int(created_at.timestamp()),
                 "name": getattr(base, "name", str(base)),
-            }
+            },
         )
 
     def __repr__(self) -> str:
@@ -329,11 +331,7 @@ class DMChannelAdapter(DiscordAttributeAdapter):
     """
 
     def update_attributes(self) -> None:
-        if isinstance(self.object, discord.DMChannel):
-            additional_attributes: Dict[str, Any] = {
-                "jump_url": getattr(self.object, "jump_url", None)
-            }
-            self._attributes.update(additional_attributes)
+        self._attributes.update({"jump_url": getattr(self.object, "jump_url", "")})
 
 
 class ChannelAdapter(DiscordAttributeAdapter):
@@ -372,16 +370,20 @@ class ChannelAdapter(DiscordAttributeAdapter):
     """
 
     def update_attributes(self) -> None:
-        if isinstance(self.object, discord.TextChannel):
-            additional_attributes: Dict[str, Any] = {
-                "nsfw": self.object.nsfw,
-                "mention": self.object.mention,
-                "topic": self.object.topic or "",
-                "slowmode": self.object.slowmode_delay,
-                "category_id": self.object.category_id or "",
-                "jump_url": self.object.jump_url or None,
-            }
-            self._attributes.update(additional_attributes)
+        channel: Any = self.object
+        # Threads carry no nsfw/topic of their own - both live on the parent.
+        # Everything else is read with getattr so voice/forum/stage/category/DM
+        # resolve too, instead of falling through and leaking the raw tagscript.
+        source: Any = getattr(channel, "parent", None) or channel
+        additional_attributes: Dict[str, Any] = {
+            "nsfw": getattr(source, "nsfw", False),
+            "mention": getattr(channel, "mention", ""),
+            "topic": getattr(source, "topic", "") or "",
+            "slowmode": getattr(channel, "slowmode_delay", 0),
+            "category_id": getattr(channel, "category_id", "") or "",
+            "jump_url": getattr(channel, "jump_url", ""),
+        }
+        self._attributes.update(additional_attributes)
 
 
 class GuildAdapter(DiscordAttributeAdapter):
@@ -439,23 +441,13 @@ class GuildAdapter(DiscordAttributeAdapter):
     """
 
     def update_attributes(self) -> None:
-        object: discord.Guild = cast(discord.Guild, self.object)
-        guild: discord.Guild = object
-        bots: int = 0
-        humans: int = 0
-        for m in guild.members:
-            if m.bot:
-                bots += 1
-            else:
-                humans += 1
+        guild: discord.Guild = cast(discord.Guild, self.object)
         member_count: int = getattr(guild, "member_count", 0)
         icon_url: str = getattr(guild.icon, "url", "")
         additional_attributes: Dict[str, Any] = {
             "icon": (icon_url, False),
             "member_count": member_count,
             "members": member_count,
-            "bots": bots,
-            "humans": humans,
             "description": guild.description or "No description.",
             "vanity": guild.vanity_url_code or "No Vanity URL.",
             "owner_id": guild.owner_id or "",
@@ -469,13 +461,25 @@ class GuildAdapter(DiscordAttributeAdapter):
         self._attributes.update(additional_attributes)
 
     def update_methods(self) -> None:
-        additional_methods: Dict[str, Any] = {"random": self.random_member}
+        # bots/humans scan the whole member cache, so they are resolved on
+        # demand rather than on every tag invocation that touches {server}.
+        additional_methods: Dict[str, Any] = {
+            "random": self.random_member,
+            "bots": self.count_bots,
+            "humans": self.count_humans,
+        }
         self._methods.update(additional_methods)
 
     def random_member(self) -> Optional[discord.Member]:
         object: discord.Guild = cast(discord.Guild, self.object)
         # the member cache can be empty (no members intent / not chunked yet)
         return choice(object.members) if object.members else None
+
+    def count_bots(self) -> int:
+        return sum(1 for m in cast(discord.Guild, self.object).members if m.bot)
+
+    def count_humans(self) -> int:
+        return sum(1 for m in cast(discord.Guild, self.object).members if not m.bot)
 
 
 class RoleAdapter(DiscordAttributeAdapter):
