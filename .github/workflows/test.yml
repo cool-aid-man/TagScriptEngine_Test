@@ -42,8 +42,16 @@ jobs:
       # surprise CI failure on an unrelated PR. Bump this and the matching
       # pre-commit rev together, as its own commit.
       - run: pip install ruff==0.16.0
+
+      # Blocking: these are real bugs. This round it caught a raise-without-from
+      # and an unused variable.
       - run: ruff check .
+
+      # Informational only. On a solo repo a red build over a blank line is
+      # friction with no reader to benefit; `make reformat` fixes it whenever.
+      # Flip continue-on-error to false once outside PRs start arriving.
       - run: ruff format --check .
+        continue-on-error: true
 
   # Guards against the failure where a released artifact is missing a module:
   # builds the wheel, installs only that, and imports every public symbol.
