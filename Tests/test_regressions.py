@@ -49,9 +49,19 @@ class TestCaseBlocks(unittest.TestCase):
         self.assertEqual(self.engine.process("{upper(none)}").body, "NONE")
         self.assertEqual(self.engine.process("{lower(NONE)}").body, "none")
 
-    def test_missing_parameter_is_empty(self):
-        self.assertEqual(self.engine.process("{upper}").body, "")
-        self.assertEqual(self.engine.process("{lower}").body, "")
+    def test_missing_parameter_declines(self):
+        # A bare {upper} has nothing to uppercase. It now declines - leaving the
+        # verb unresolved, like every other block does - rather than swallowing
+        # it and returning "". Swallowing made a variable named `upper`
+        # impossible to read back once the getters moved after the real blocks.
+        self.assertEqual(self.engine.process("{upper}").body, "{upper}")
+        self.assertEqual(self.engine.process("{lower}").body, "{lower}")
+
+    def test_missing_parameter_falls_through_to_a_variable(self):
+        engine = Interpreter(
+            [block.UpperBlock(), block.AssignmentBlock(), block.LooseVariableGetterBlock()]
+        )
+        self.assertEqual(engine.process("{=(upper):zzz}{upper(hi)} {upper}").body, "HI zzz")
 
     def test_normal_usage(self):
         self.assertEqual(self.engine.process("{upper(abc)}").body, "ABC")

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Tuple
+from typing import Optional, Tuple
 
 from ..interface import Block
 from ..interpreter import Context
@@ -32,9 +32,12 @@ class UpperBlock(Block):
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("upper", "uppercase")
 
-    def process(self, ctx: Context) -> str:
+    def process(self, ctx: Context) -> Optional[str]:
         if ctx.verb.parameter is None:
-            return ""
+            # A bare `{upper}` has nothing to uppercase, so decline instead of
+            # consuming it. Returning "" swallowed the verb, which meant a
+            # variable named `upper` could never be read back.
+            return None
         return ctx.verb.parameter.upper()
 
 
@@ -61,7 +64,8 @@ class LowerBlock(Block):
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("lower", "lowercase")
 
-    def process(self, ctx: Context) -> str:
+    def process(self, ctx: Context) -> Optional[str]:
         if ctx.verb.parameter is None:
-            return ""
+            # See UpperBlock: decline a bare `{lower}` rather than eating it.
+            return None
         return ctx.verb.parameter.lower()
