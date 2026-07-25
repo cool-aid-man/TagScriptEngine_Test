@@ -76,4 +76,6 @@ class LengthBlock(verb_required_block(True, parameter=True)):  # type: ignore
     ACCEPTED_NAMES: Tuple[str, ...] = ("length", "len")
 
     def process(self, ctx: Context) -> Optional[str]:
-        return str(len(ctx.verb.parameter)) if ctx.verb.parameter else "-1"
+        # verb_required_block(True, parameter=True) guarantees a truthy
+        # parameter, so there is no "-1" case to fall back to.
+        return str(len(cast(str, ctx.verb.parameter)))

@@ -528,5 +528,94 @@ class TestEmbedFieldErrorShowsValue(unittest.TestCase):
         self.assertNotIn("_inline", body)
 
 
+class TestWorkloadCeiling(unittest.TestCase):
+    """charlimit was never passed by the host, so this guard was unreachable."""
+
+    def setUp(self):
+        self.engine = Interpreter(
+            [block.AssignmentBlock(), block.LooseVariableGetterBlock()]
+        )
+        self.build = (
+            "{=(a):0123456789}{=(b):" + "{a}" * 10 + "}"
+            "{=(c):" + "{b}" * 10 + "}{=(d):" + "{c}" * 5 + "}"
+        )
+
+    def test_amplifier_is_refused(self):
+        from TagScriptEngine import WorkloadExceededError
+
+        with self.assertRaises(WorkloadExceededError):
+            self.engine.process(self.build + "{d}" * 600, charlimit=100_000)
+
+    def test_ordinary_tag_is_unaffected(self):
+        body = self.engine.process("Hello {=(n):world}{n}!", charlimit=100_000).body
+        self.assertEqual(body, "Hello world!")
+
+    def test_no_charlimit_still_unbounded(self):
+        # Passing no charlimit keeps the old behaviour, so the ceiling is opt-in.
+        self.assertIsNotNone(self.engine.process(self.build + "{d}" * 100).body)
+
+
+class TestLengthBlockAlwaysHasParameter(unittest.TestCase):
+    """The `else "-1"` branch was unreachable."""
+
+    def test_length(self):
+        engine = Interpreter([block.LengthBlock()])
+        self.assertEqual(engine.process("{len(hello)}").body, "5")
+        self.assertEqual(engine.process("{length(hello world)}").body, "11")
+
+    def test_empty_parameter_declines(self):
+        engine = Interpreter([block.LengthBlock()])
+        self.assertEqual(engine.process("{len()}").body, "{len()}")
+
+
+class TestCooldownValidationAndEviction(unittest.TestCase):
+    """Cooldown accepted nan/inf/negative windows, and evicted by insertion
+    order so 1024 cold tags could flush a hot rate limit."""
+
+    def setUp(self):
+        block.CooldownBlock.COOLDOWNS.clear()
+        self.engine = Interpreter([block.CooldownBlock()])
+
+    def tearDown(self):
+        block.CooldownBlock.COOLDOWNS.clear()
+
+    def test_rejects_non_finite_and_negative(self):
+        for script in (
+            "{cooldown(1|nan):k}",
+            "{cooldown(1|inf):k}",
+            "{cooldown(1|-5):k}",
+            "{cooldown(0|10):k}",
+        ):
+            self.assertIn("cooldown error", self.engine.process(script).body, script)
+
+    def test_valid_cooldown_still_works(self):
+        self.assertEqual(self.engine.process("{cooldown(1|10):k}").body, "")
+
+    def test_eviction_is_least_recently_used(self):
+        cd = block.CooldownBlock
+        cd.create_cooldown("hot", 1, 10.0)
+        for i in range(cd.MAX_COOLDOWNS - 1):
+            cd.create_cooldown(f"cold-{i}", 1, 10.0)
+        # Touch "hot" so it becomes the most recently used, then overflow.
+        cd.COOLDOWNS.move_to_end("hot")
+        for i in range(10):
+            cd.create_cooldown(f"later-{i}", 1, 10.0)
+        self.assertIn("hot", cd.COOLDOWNS)
+        self.assertLessEqual(len(cd.COOLDOWNS), cd.MAX_COOLDOWNS)
+
+
+class TestWarningsDeadCodeRemoved(unittest.TestCase):
+    def test_removal_helpers_are_gone(self):
+        from TagScriptEngine import _warnings
+
+        for name in ("TagScriptEngineAttributeRemovalWarning", "remove", "removal", "depricate"):
+            self.assertFalse(hasattr(_warnings, name), name)
+
+    def test_deprecation_warning_still_exported(self):
+        import TagScriptEngine as tse
+
+        self.assertTrue(hasattr(tse, "TagScriptEngineDeprecationWarning"))
+
+
 if __name__ == "__main__":
     unittest.main()

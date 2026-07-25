@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Lint + format. Ruff replaces black, isort and autoflake in one tool.
+ruff

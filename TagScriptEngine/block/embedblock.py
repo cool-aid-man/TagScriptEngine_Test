@@ -264,7 +264,8 @@ class EmbedBlock(Block):
         if timestamp := data.get("timestamp"):
             if not isinstance(timestamp, str):
                 raise EmbedParseError('The "timestamp" key must be a string.')
-            data["timestamp"] = timestamp.strip("Z")
+            # removesuffix, not strip: strip("Z") also eats a leading Z.
+            data["timestamp"] = timestamp.removesuffix("Z")
 
         color = data.pop("color", data.pop("colour", None))
 

@@ -4,6 +4,9 @@ from ..interface import Block
 from ..interpreter import Context
 
 
+__all__: Tuple[str, ...] = ("AllowedMentionsBlock",)
+
+
 class AllowedMentionsBlock(Block):
     """
     The ``{allowedmentions}`` block attempts to enable mentioning of roles.
