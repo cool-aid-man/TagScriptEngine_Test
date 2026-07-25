@@ -129,7 +129,10 @@ class Verb(_Verb):
         return False
 
     def _parse_dot_parameter(self, i: int, v: str) -> bool:
-        if v == ".":
+        # Only the *first* dot opens the parameter. Treating every dot as a new
+        # level means `{user.name.thing}` never closes, so the whole string
+        # falls through as the declaration and the parameter is lost.
+        if v == "." and not self.dec_depth:
             self.open_parameter(i)
         elif v == ":" and self.dec_depth:
             # the colon both closes the parameter and starts the payload

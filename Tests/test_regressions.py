@@ -1,10 +1,12 @@
 """Regression tests for the 3.3.4 audit fixes."""
 
 import random
+import time
 import unittest
 
-from TagScriptEngine import Interpreter, Verb, block
+from TagScriptEngine import Interpreter, StringAdapter, Verb, block
 from TagScriptEngine.block.helpers import helper_parse_if
+from TagScriptEngine.utils import truncate
 
 
 class TestPythonBlockCrash(unittest.TestCase):
@@ -107,9 +109,26 @@ class TestMathBlockLimits(unittest.TestCase):
     def test_power_is_right_associative(self):
         self.assertEqual(float(self.engine.process("{math:2^3^2}").body), 512.0)
 
-    def test_huge_exponent_overflows_to_raw_block(self):
-        # float pow overflows instantly instead of hanging on big-int pow.
-        self.assertEqual(self.engine.process("{math:9^9^9}").body, "{math:9^9^9}")
+    def test_huge_exponent_is_refused(self):
+        # Previously this overflowed to a raw block. It is now refused up front
+        # with a message, so the user can tell the expression was rejected.
+        self.assertIn("MATH LIMIT EXCEEDED", self.engine.process("{math:9^9^9}").body)
+
+    def test_integer_pow_cannot_hang(self):
+        # round()/trunc()/abs() return Python ints, and int ** int is arbitrary
+        # precision - it never raises OverflowError, it just runs forever.
+        # `round(9)^round(9)^round(9)` is 9**387420489. Before the guard this
+        # pinned the event loop indefinitely; it must now return promptly.
+        start = time.monotonic()
+        body = self.engine.process("{math:round(9)^round(9)^round(9)}").body
+        self.assertLess(time.monotonic() - start, 5.0)
+        self.assertIn("MATH LIMIT EXCEEDED", body)
+
+    def test_ordinary_math_still_works(self):
+        self.assertEqual(self.engine.process("{math:2+3}").body, "5.0")
+        self.assertEqual(self.engine.process("{math:round(7/3)}").body, "2")
+        self.assertEqual(self.engine.process("{math:2^10}").body, "1024.0")
+        self.assertEqual(self.engine.process("{math:sqrt(144)}").body, "12.0")
 
 
 class TestVerbDotParameter(unittest.TestCase):
@@ -178,6 +197,160 @@ class TestComponentCompAlias(unittest.TestCase):
         engine = Interpreter([block.ComponentBlock()])
         response = engine.process("{comp(text):hi}")
         self.assertIn("components_v2", response.actions)
+
+
+class TestTruncateReservesVarLength(unittest.TestCase):
+    """truncate() hardcoded 3 chars regardless of how long `var` actually was."""
+
+    def test_default_var(self):
+        self.assertEqual(len(truncate("x" * 100, max=10)), 10)
+
+    def test_longer_var_still_fits(self):
+        self.assertEqual(len(truncate("x" * 100, max=10, var="[snip]")), 10)
+
+    def test_empty_var_uses_full_budget(self):
+        self.assertEqual(len(truncate("x" * 100, max=10, var="")), 10)
+
+    def test_var_longer_than_max_does_not_go_negative(self):
+        self.assertEqual(truncate("x" * 100, max=2, var="....."), ".....")
+
+    def test_short_text_untouched(self):
+        self.assertEqual(truncate("abc", max=10), "abc")
+
+
+class TestStrfIsUTC(unittest.TestCase):
+    """fromtimestamp()/now() returned host-local time stamped as UTC."""
+
+    def setUp(self):
+        self.engine = Interpreter([block.StrfBlock()])
+
+    def test_epoch_zero_is_utc(self):
+        # Independent of the host timezone this must be the UTC epoch.
+        self.assertEqual(
+            self.engine.process("{strf(0):%Y-%m-%d %H:%M}").body, "1970-01-01 00:00"
+        )
+
+    def test_known_timestamp_is_utc(self):
+        self.assertEqual(
+            self.engine.process("{strf(1420070400):%Y-%m-%d %H:%M}").body, "2015-01-01 00:00"
+        )
+
+    def test_unix_alias_still_works(self):
+        self.assertTrue(self.engine.process("{unix}").body.isdigit())
+
+
+class TestSleepRejectsNonFinite(unittest.TestCase):
+    """nan poisoned the running total, because every nan comparison is False."""
+
+    def setUp(self):
+        self.engine = Interpreter([block.SleepBlock(limit=10.0)])
+
+    def test_nan_is_rejected(self):
+        response = self.engine.process("{sleep(nan)}")
+        self.assertFalse(response.actions.get("sleeps"))
+
+    def test_nan_does_not_unlock_the_budget(self):
+        # The second sleep is far over the 10s cap and must still be refused.
+        # Before the fix both were recorded, including the 9999s one.
+        response = self.engine.process("{sleep(nan)}{sleep(9999)}")
+        self.assertFalse(response.actions.get("sleeps"))
+
+    def test_inf_is_rejected(self):
+        self.assertFalse(self.engine.process("{sleep(inf)}").actions.get("sleeps"))
+
+    def test_normal_sleep_still_recorded(self):
+        sleeps = self.engine.process("{sleep(3)}").actions["sleeps"]
+        self.assertEqual([s["seconds"] for s in sleeps], [3.0])
+
+
+class TestOrdBlockExports(unittest.TestCase):
+    """ordblock.__all__ named a class that does not exist."""
+
+    def test_star_import_resolves(self):
+        namespace = {}
+        exec("from TagScriptEngine.block.ordblock import *", namespace)
+        self.assertIn("OrdinalBlock", namespace)
+
+
+class TestVerbMultiDotParameter(unittest.TestCase):
+    """Every dot opened a new level, so multi-dot parameters never closed."""
+
+    def test_multi_dot_parameter(self):
+        v = Verb("{user.name.thing}", dot_parameter=True)
+        self.assertEqual(v.declaration, "user")
+        self.assertEqual(v.parameter, "name.thing")
+
+    def test_multi_dot_with_payload(self):
+        v = Verb("{user.name.thing:hi}", dot_parameter=True)
+        self.assertEqual(v.declaration, "user")
+        self.assertEqual(v.parameter, "name.thing")
+        self.assertEqual(v.payload, "hi")
+
+    def test_single_dot_unchanged(self):
+        v = Verb("{user.name}", dot_parameter=True)
+        self.assertEqual((v.declaration, v.parameter), ("user", "name"))
+
+    def test_parenthesis_mode_unaffected(self):
+        v = Verb("{user(name)}")
+        self.assertEqual((v.declaration, v.parameter), ("user", "name"))
+
+
+class TestControlUnparseableTakesElse(unittest.TestCase):
+    """{if} leaked raw text while {all}/{any} silently treated None as false."""
+
+    def setUp(self):
+        self.engine = Interpreter(
+            [block.IfBlock(), block.AllBlock(), block.AnyBlock(), block.LooseVariableGetterBlock()]
+        )
+
+    def test_unparseable_if_returns_else(self):
+        self.assertEqual(self.engine.process("{if(garbage):yes|no}").body, "no")
+
+    def test_unparseable_all_returns_else(self):
+        self.assertEqual(self.engine.process("{all(garbage):yes|no}").body, "no")
+
+    def test_true_and_false_still_work(self):
+        self.assertEqual(self.engine.process("{if(1==1):yes|no}").body, "yes")
+        self.assertEqual(self.engine.process("{if(1==2):yes|no}").body, "no")
+
+    def test_extra_pipes_belong_to_else(self):
+        # Previously a 3-part payload matched neither arm and the whole raw
+        # payload was returned.
+        self.assertEqual(self.engine.process("{if(1==1):then|else|c}").body, "then")
+        self.assertEqual(self.engine.process("{if(1==2):then|else|c}").body, "else|c")
+
+    def test_multi_statement_parameter_unaffected(self):
+        self.assertEqual(self.engine.process("{all(1==1|2==2):yes|no}").body, "yes")
+        self.assertEqual(self.engine.process("{all(1==1|2==3):yes|no}").body, "no")
+        self.assertEqual(self.engine.process("{any(1==2|2==2):yes|no}").body, "yes")
+
+    def test_argument_with_paren_takes_else(self):
+        # The reported case: user input containing an unbalanced paren used to
+        # corrupt the enclosing verb so no block accepted it at all. Escaping
+        # the seed adapter keeps the verb intact and the else branch is taken.
+        seed = {"args": StringAdapter("(", escape=True)}
+        self.assertEqual(self.engine.process("{if({args}==1):yes|no}", seed).body, "no")
+
+
+class TestRepeatActionBlocksAreConsumed(unittest.TestCase):
+    """A second require/blacklist/allowedmentions leaked its raw block text."""
+
+    def test_repeat_require(self):
+        engine = Interpreter([block.RequireBlock()])
+        self.assertEqual(engine.process("{require(a)}{require(b)}").body, "")
+
+    def test_repeat_blacklist(self):
+        engine = Interpreter([block.BlacklistBlock()])
+        self.assertEqual(engine.process("{blacklist(a)}{blacklist(b)}").body, "")
+
+    def test_repeat_allowedmentions(self):
+        engine = Interpreter([block.AllowedMentionsBlock()])
+        self.assertEqual(engine.process("{allowedmentions}{allowedmentions}").body, "")
+
+    def test_first_one_still_wins(self):
+        engine = Interpreter([block.RequireBlock()])
+        response = engine.process("{require(first)}{require(second)}")
+        self.assertEqual(response.actions["requires"]["items"], ["first"])
 
 
 if __name__ == "__main__":
