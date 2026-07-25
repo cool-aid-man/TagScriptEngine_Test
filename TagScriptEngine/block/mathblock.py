@@ -2,7 +2,7 @@ from __future__ import division, annotations
 
 import math
 import operator
-from typing import Any, Callable, Dict, List, Tuple, cast, Optional as TypingOptional
+from typing import Any, Callable, Dict, Final, List, Tuple, cast, Optional as TypingOptional
 
 from pyparsing import (
     CaselessLiteral,
@@ -24,6 +24,33 @@ from ..interpreter import Context
 
 
 __all__: Tuple[str, ...] = ("MathBlock",)
+
+
+# Ceilings for exponentiation. Floats raise OverflowError on their own, but
+# Python integers are arbitrary precision - `int ** int` never overflows, it
+# just keeps computing. `round`, `trunc` and `abs` all return ints, so
+# `{math:round(9)^round(9)^round(9)}` is 9**387420489: not an error, just an
+# unbounded amount of CPU and memory on the host's event loop. These have to be
+# checked before the operation rather than caught after it.
+MAX_EXPONENT: Final[int] = 1000
+MAX_RESULT_DIGITS: Final[int] = 1000
+
+
+class _MathLimitError(Exception):
+    """Raised when an expression would produce an unreasonably large result."""
+
+
+def _guarded_pow(base: Any, exponent: Any) -> Any:
+    """``operator.pow`` with a ceiling on how large the result may get."""
+    try:
+        if abs(exponent) > MAX_EXPONENT:
+            raise _MathLimitError(f"exponent {exponent} exceeds the maximum of {MAX_EXPONENT}")
+        # log10 estimates the digit count without computing the value itself.
+        if base and abs(exponent) * math.log10(abs(base)) > MAX_RESULT_DIGITS:
+            raise _MathLimitError(f"the result would exceed {MAX_RESULT_DIGITS} digits")
+    except (TypeError, ValueError) as error:
+        raise _MathLimitError(str(error)) from error
+    return operator.pow(base, exponent)
 
 
 class NumericStringParser(object):
@@ -105,7 +132,7 @@ class NumericStringParser(object):
             "*=": operator.imul,
             "/": operator.truediv,
             "/=": operator.itruediv,
-            "^": operator.pow,
+            "^": _guarded_pow,
             "%": operator.mod,
         }
         self.fn: Dict[str, Any] = {
@@ -225,5 +252,10 @@ class MathBlock(Block):
     def process(self, ctx: Context) -> TypingOptional[str]:
         try:
             return str(NSP.eval(cast(str, ctx.verb.payload).strip(" ")))
+        except _MathLimitError as error:
+            # Report this one rather than swallowing it - silently leaving the
+            # raw `{math:...}` in the output gives no hint that the expression
+            # was refused for being too large.
+            return f"`MATH LIMIT EXCEEDED ({error})`"
         except Exception:
             return None

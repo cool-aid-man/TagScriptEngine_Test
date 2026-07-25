@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..interface import Block
@@ -88,6 +89,11 @@ class SleepBlock(Block):
             seconds = float(raw)
         except ValueError:
             return f"Sleep Parse Error: `{raw}` is not a number."
+        # `nan` and `inf` both survive float(); nan in particular poisons the
+        # budget check below, because every comparison against nan is False, so
+        # the running total stops rejecting anything.
+        if not math.isfinite(seconds):
+            return f"Sleep Parse Error: `{raw}` is not a finite number."
         if seconds <= 0:
             return f"Sleep Parse Error: `{raw}` must be greater than 0."
 

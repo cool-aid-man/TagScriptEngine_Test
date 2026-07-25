@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import builtins
 import re
 from inspect import isawaitable
 from typing import Any, Awaitable, Callable, Optional, Tuple, TypeVar, Union
@@ -36,7 +37,10 @@ def truncate(text: str, *, max: int = 2000, var: str = "...") -> str:
     """
     if len(text) <= max:
         return text
-    truncated: str = text[: max - 3]
+    # Reserve room for `var` itself, whatever its length - hardcoding 3 only
+    # happens to be right for the default "..." and silently overshoots `max`
+    # for anything longer.
+    truncated: str = text[: builtins.max(0, max - len(var))]
     return truncated + var
 
 
