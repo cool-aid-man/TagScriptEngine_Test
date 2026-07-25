@@ -38,7 +38,10 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install ruff
+      # Pinned deliberately. An unpinned ruff turns every new release into a
+      # surprise CI failure on an unrelated PR. Bump this and the matching
+      # pre-commit rev together, as its own commit.
+      - run: pip install ruff==0.16.0
       - run: ruff check .
       - run: ruff format --check .
 
