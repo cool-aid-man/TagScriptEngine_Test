@@ -6,7 +6,7 @@ from ..interface import verb_required_block
 from ..interpreter import Context
 
 
-__all__: Tuple[str, ...] = ("OrdinalBlock",)
+__all__: Tuple[str, ...] = ("OrdBlock",)
 
 
 def _ordinal(n: int) -> str:
