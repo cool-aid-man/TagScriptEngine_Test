@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import datetime
 from random import choice
-from typing import Any, Dict, Optional, Union, cast, Tuple
+from typing import Any, Dict, Optional, Tuple, Union, cast
 
 import discord
 
 from .._warnings import deprecated
 from ..interface import SimpleAdapter
-
 
 __all__: Tuple[str, ...] = (
     "AttributeAdapter",
@@ -36,9 +35,7 @@ def _base_defaults(base: Any) -> Dict[str, Any]:
     }
 
 
-class AttributeAdapter(
-    SimpleAdapter[Union[discord.TextChannel, discord.Member, discord.Guild]]
-):
+class AttributeAdapter(SimpleAdapter[Union[discord.TextChannel, discord.Member, discord.Guild]]):
     """
     .. deprecated:: 3.2.0
         AttributeAdapter has been deprecated and will be removed in favor of
@@ -198,7 +195,7 @@ class MemberAdapter(DiscordAttributeAdapter):
         if not this will be empty.
     timed_out
         If the user is currently timed out, the datetime of when the timeout ends;
-        otherwise ``False``.
+        otherwise empty.
     banner
         The user's banner url, if available. A banner is not delivered over the
         gateway, so the bare engine only sees it when the member was retrieved
@@ -212,9 +209,7 @@ class MemberAdapter(DiscordAttributeAdapter):
         avatar_url: str = object.display_avatar.url
         # `or`, not a getattr default: Member.joined_at always exists but is
         # Optional, so the default never fired and None reached .timestamp().
-        joined_at: datetime.datetime = (
-            getattr(object, "joined_at", None) or self.object.created_at
-        )
+        joined_at: datetime.datetime = getattr(object, "joined_at", None) or self.object.created_at
         # ``timed_out_until`` always exists on a Member but may be ``None`` or a
         # past datetime (an expired timeout Discord hasn't cleared yet), so it
         # must be compared against the current time. Returns ``False`` when the
@@ -361,7 +356,7 @@ class GuildAdapter(DiscordAttributeAdapter):
     humans
         The number of humans in the server.
     description
-        The server's description if one is set, or "No description".
+        The server's description if one is set, otherwise empty.
     random
         A random member from the server.
     vanity

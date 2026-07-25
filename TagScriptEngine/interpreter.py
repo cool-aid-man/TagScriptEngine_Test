@@ -4,6 +4,7 @@ import logging
 from inspect import isawaitable
 from itertools import islice
 from typing import Any, Dict, List, Optional, Tuple, cast
+
 from typing_extensions import TypeAlias
 
 from .exceptions import (

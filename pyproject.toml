@@ -8,8 +8,13 @@ target-version = "py39"
 exclude = ["build", "dist", "docs", "venv", "playground.py"]
 
 [tool.ruff.lint]
-# E/W pycodestyle, F pyflakes, I isort, UP pyupgrade, B bugbear.
-select = ["E", "W", "F", "I", "UP", "B"]
+# E/W pycodestyle, F pyflakes, I isort, B bugbear.
+#
+# UP (pyupgrade) is deliberately NOT enabled. It wants to rewrite 239 typing
+# annotations (Dict -> dict, Optional[X] -> X | None) - and the Optional rewrite
+# breaks at runtime on Python 3.9, which setup.cfg still supports, in the files
+# that lack `from __future__ import annotations`. Revisit if the floor moves.
+select = ["E", "W", "F", "I", "B"]
 ignore = [
     "E501",  # line length is enforced by the formatter
     "B008",  # function call in default arg - intentional in the block factories

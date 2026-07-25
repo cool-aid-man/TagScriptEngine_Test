@@ -16,8 +16,8 @@ else:
 
     from redbot.core.bot import Red
     from redbot.core.commands import Command
-    from redbot.core.utils.chat_formatting import humanize_number, humanize_list
-    
+    from redbot.core.utils.chat_formatting import humanize_list, humanize_number
+
 
 __all__: Tuple[str, ...] = ("RedCommandAdapter", "RedBotAdapter")
 
@@ -50,19 +50,21 @@ class RedCommandAdapter(SimpleAdapter["Command"]):
     help
         The command's full help text (its docstring).
     aliases
-        The command's aliases, or ``None`` if it has none.
+        The command's aliases, or empty if it has none.
     signature
         The command's argument signature. Empty for commands that take no
         arguments.
+
+    .. note::
+        An attribute the object doesn't have resolves to an empty string, so a
+        missing value renders as nothing rather than leaking the raw block.
     """
 
     __slots__: Tuple[str, ...] = ("signature",)
 
     def __init__(self, base: Command, *, signature: Optional[str] = None) -> None:
         if not _has_redbot:
-            raise ImportError(
-                "A Red-DiscordBot instance is required to use this.", name="redbot"
-            )
+            raise ImportError("A Red-DiscordBot instance is required to use this.", name="redbot")
         self.signature: Optional[str] = signature
         super().__init__(base=base)
 

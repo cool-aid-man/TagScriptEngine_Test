@@ -3,7 +3,6 @@ from typing import Dict, List, Optional, Tuple, Union
 from ..interface import Block
 from ..interpreter import Context
 
-
 __all__: Tuple[str, ...] = ("AllowedMentionsBlock",)
 
 

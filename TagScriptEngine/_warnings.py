@@ -1,8 +1,8 @@
-import warnings
 import functools
+import warnings
 from typing import Callable, Optional, Tuple, TypeVar
-from typing_extensions import ParamSpec
 
+from typing_extensions import ParamSpec
 
 _P = ParamSpec("_P")
 _T = TypeVar("_T")

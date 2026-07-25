@@ -6,11 +6,11 @@ from typing import Any, Dict, List, Optional, Tuple, Union, cast
 
 from discord import Colour, Embed
 
+from ..exceptions import BadColourArgument, EmbedParseError
 from ..interface import Block
 from ..interpreter import Context
-from .helpers import helper_split, implicit_bool
 from ..utils import truncate
-from ..exceptions import BadColourArgument, EmbedParseError
+from .helpers import helper_split, implicit_bool
 
 try:
     import orjson  # noqa: F401
@@ -32,7 +32,9 @@ else:
 def string_to_color(argument: str) -> Colour:
     arg = argument.replace("0x", "").lower()
 
-    if arg[0] == "#":
+    # startswith, not arg[0]: an empty arg (e.g. a payload of "0x") indexed out
+    # of range and only got caught by an unrelated handler upstream.
+    if arg.startswith("#"):
         arg = arg[1:]
     try:
         value = int(arg, base=16)
@@ -43,7 +45,9 @@ def string_to_color(argument: str) -> Colour:
         arg = arg.replace(" ", "_")
         method = getattr(Colour, arg, None)
         if arg.startswith("from_") or method is None or not ismethod(method):
-            raise BadColourArgument(arg)
+            # `from None`: the ValueError just means "not hex, try a name" and
+            # is noise in the traceback.
+            raise BadColourArgument(arg) from None
         return method()
 
 
@@ -139,8 +143,8 @@ class EmbedBlock(Block):
 
     **Parameter:** json
 
-    **Examples:** 
-    
+    **Examples:**
+
     .. code-block:: yaml
 
         Example 1:
@@ -298,17 +302,42 @@ class EmbedBlock(Block):
             embed.title = truncate(embed.title, max=FIELD_LIMITS["title"])
         if embed.description and len(embed.description) > FIELD_LIMITS["description"]:
             embed.description = truncate(embed.description, max=FIELD_LIMITS["description"])
-        if embed.footer and embed.footer.text and len(embed.footer.text) > FIELD_LIMITS["footer.text"]:
-            embed.set_footer(text=truncate(embed.footer.text, max=FIELD_LIMITS["footer.text"]), icon_url=embed.footer.icon_url)
-        if embed.author and embed.author.name and len(embed.author.name) > FIELD_LIMITS["author.name"]:
-            embed.set_author(name=truncate(embed.author.name, max=FIELD_LIMITS["author.name"]), url=embed.author.url, icon_url=embed.author.icon_url)
+        if (
+            embed.footer
+            and embed.footer.text
+            and len(embed.footer.text) > FIELD_LIMITS["footer.text"]
+        ):
+            embed.set_footer(
+                text=truncate(embed.footer.text, max=FIELD_LIMITS["footer.text"]),
+                icon_url=embed.footer.icon_url,
+            )
+        if (
+            embed.author
+            and embed.author.name
+            and len(embed.author.name) > FIELD_LIMITS["author.name"]
+        ):
+            embed.set_author(
+                name=truncate(embed.author.name, max=FIELD_LIMITS["author.name"]),
+                url=embed.author.url,
+                icon_url=embed.author.icon_url,
+            )
         for field in embed.fields:
             if field.name and len(field.name) > FIELD_LIMITS["field.name"]:
                 idx = embed.fields.index(field)
-                embed.set_field_at(idx, name=truncate(field.name, max=FIELD_LIMITS["field.name"]), value=field.value, inline=field.inline)
+                embed.set_field_at(
+                    idx,
+                    name=truncate(field.name, max=FIELD_LIMITS["field.name"]),
+                    value=field.value,
+                    inline=field.inline,
+                )
             if field.value and len(field.value) > FIELD_LIMITS["field.value"]:
                 idx = embed.fields.index(field)
-                embed.set_field_at(idx, name=field.name, value=truncate(field.value, max=FIELD_LIMITS["field.value"]), inline=field.inline)
+                embed.set_field_at(
+                    idx,
+                    name=field.name,
+                    value=truncate(field.value, max=FIELD_LIMITS["field.value"]),
+                    inline=field.inline,
+                )
 
     @staticmethod
     def return_error(error: Exception) -> str:

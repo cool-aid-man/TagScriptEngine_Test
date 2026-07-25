@@ -96,7 +96,7 @@ def verb_required_block(
         Passing True will cause the block to require the payload to be passed.
     """
     check = (lambda x: x) if implicit else (lambda x: x is not None)
-    
+
     class VerbRequiredBlock(Block):
         @classmethod
         def will_accept(cls, ctx: Context) -> bool:
@@ -106,4 +106,5 @@ def verb_required_block(
             if parameter and not check(verb.parameter):
                 return False
             return super().will_accept(ctx)
+
     return VerbRequiredBlock

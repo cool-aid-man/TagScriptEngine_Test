@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from typing import Optional, Tuple, cast
 
-from ..interface import verb_required_block, Block
+from ..interface import Block, verb_required_block
 from ..interpreter import Context
 from . import helper_parse_if, helper_parse_list_if, helper_split
-
 
 __all__: Tuple[str, ...] = ("AnyBlock", "AllBlock", "IfBlock")
 

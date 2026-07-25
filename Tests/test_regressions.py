@@ -99,9 +99,7 @@ class TestCooldownBlock(unittest.TestCase):
     def test_eviction_cap(self):
         for i in range(block.CooldownBlock.MAX_COOLDOWNS + 10):
             block.CooldownBlock.create_cooldown(f"key-{i}", 1, 10.0)
-        self.assertLessEqual(
-            len(block.CooldownBlock.COOLDOWNS), block.CooldownBlock.MAX_COOLDOWNS
-        )
+        self.assertLessEqual(len(block.CooldownBlock.COOLDOWNS), block.CooldownBlock.MAX_COOLDOWNS)
 
 
 class TestMathBlockLimits(unittest.TestCase):
@@ -188,9 +186,7 @@ class TestAssignEmptyPayload(unittest.TestCase):
     """{=(x)} used to store the literal string "None"."""
 
     def test_assign_without_payload_is_empty(self):
-        engine = Interpreter(
-            [block.AssignmentBlock(), block.LooseVariableGetterBlock()]
-        )
+        engine = Interpreter([block.AssignmentBlock(), block.LooseVariableGetterBlock()])
         self.assertEqual(engine.process("{=(x)}{x}").body, "")
 
 
@@ -228,9 +224,7 @@ class TestStrfIsUTC(unittest.TestCase):
 
     def test_epoch_zero_is_utc(self):
         # Independent of the host timezone this must be the UTC epoch.
-        self.assertEqual(
-            self.engine.process("{strf(0):%Y-%m-%d %H:%M}").body, "1970-01-01 00:00"
-        )
+        self.assertEqual(self.engine.process("{strf(0):%Y-%m-%d %H:%M}").body, "1970-01-01 00:00")
 
     def test_known_timestamp_is_utc(self):
         self.assertEqual(
@@ -350,17 +344,11 @@ class TestCaseBlocksDeclineWithoutParameter(unittest.TestCase):
         )
 
     def test_upper_matches_math(self):
-        self.assertEqual(
-            self.engine.process("{=(upper):zzz} {upper(hi)} {upper}").body, "HI zzz"
-        )
-        self.assertEqual(
-            self.engine.process("{=(math):zzz} {math:1+1} {math}").body, "2.0 zzz"
-        )
+        self.assertEqual(self.engine.process("{=(upper):zzz} {upper(hi)} {upper}").body, "HI zzz")
+        self.assertEqual(self.engine.process("{=(math):zzz} {math:1+1} {math}").body, "2.0 zzz")
 
     def test_lower_matches_math(self):
-        self.assertEqual(
-            self.engine.process("{=(lower):zzz} {lower(HI)} {lower}").body, "hi zzz"
-        )
+        self.assertEqual(self.engine.process("{=(lower):zzz} {lower(HI)} {lower}").body, "hi zzz")
 
     def test_normal_use_unaffected(self):
         self.assertEqual(self.engine.process("{upper(hi)}").body, "HI")
@@ -532,9 +520,7 @@ class TestWorkloadCeiling(unittest.TestCase):
     """charlimit was never passed by the host, so this guard was unreachable."""
 
     def setUp(self):
-        self.engine = Interpreter(
-            [block.AssignmentBlock(), block.LooseVariableGetterBlock()]
-        )
+        self.engine = Interpreter([block.AssignmentBlock(), block.LooseVariableGetterBlock()])
         self.build = (
             "{=(a):0123456789}{=(b):" + "{a}" * 10 + "}"
             "{=(c):" + "{b}" * 10 + "}{=(d):" + "{c}" * 5 + "}"

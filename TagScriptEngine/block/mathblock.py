@@ -1,8 +1,9 @@
-from __future__ import division, annotations
+from __future__ import annotations, division
 
 import math
 import operator
-from typing import Any, Callable, Dict, Final, List, Tuple, cast, Optional as TypingOptional
+from typing import Any, Callable, Dict, Final, List, Tuple, cast
+from typing import Optional as TypingOptional
 
 from pyparsing import (
     CaselessLiteral,
@@ -21,7 +22,6 @@ from pyparsing import (
 
 from ..interface import Block
 from ..interpreter import Context
-
 
 __all__: Tuple[str, ...] = ("MathBlock",)
 
@@ -112,7 +112,9 @@ class NumericStringParser(object):
         # that is, 2^3^2 = 2^(3^2), not (2^3)^2.
         factor: Forward = Forward()
         factor << atom + ZeroOrMore((expop + factor).set_parse_action(self.pushFirst))  # type: ignore
-        term: ParserElement = factor + ZeroOrMore((multop + factor).set_parse_action(self.pushFirst))
+        term: ParserElement = factor + ZeroOrMore(
+            (multop + factor).set_parse_action(self.pushFirst)
+        )
         expr << term + ZeroOrMore((addop + term).set_parse_action(self.pushFirst))  # type: ignore
         final: ParserElement = expr + ZeroOrMore((iop + expr).set_parse_action(self.pushFirst))
         # addop_term = ( addop + term ).set_parse_action( self.pushFirst )

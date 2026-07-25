@@ -6,7 +6,6 @@ from typing import Any, Dict, List, Optional, Tuple
 from ..interface import Block
 from ..interpreter import Context
 
-
 __all__: Tuple[str, ...] = ("SleepBlock",)
 
 
@@ -32,7 +31,7 @@ class SleepBlock(Block):
           sleep with no command after it just idles.
         - The tag's **response** (text, embed, or components) is posted as a single
           message, either before or after all of the commands.
-        - The **combined duration** of every sleep in one tag is capped at 
+        - The **combined duration** of every sleep in one tag is capped at
           ``10 seconds``, and each sleep counts toward that budget.
 
     .. note::
@@ -40,8 +39,8 @@ class SleepBlock(Block):
           can use the ``[p]tagset responsefirst`` command to toggle: whether the
           tag's **response** (text, embed, or components) lands **before** or
           **after** (the default) its **commands** (``{command}``/``{c}``).
-        - For `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog, 
-          ``{command}``/``{c}`` blocks **always** run one after another 
+        - For `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog,
+          ``{command}``/``{c}`` blocks **always** run one after another
           (**sequentially**) in the order they appear in the tagscript.
 
     **Usage:** ``{sleep(<seconds>)}``

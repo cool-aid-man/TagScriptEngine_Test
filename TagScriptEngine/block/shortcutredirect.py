@@ -4,7 +4,6 @@ from ..interface import Block
 from ..interpreter import Context
 from ..verb import Verb
 
-
 __all__: Tuple[str, ...] = ("ShortCutRedirectBlock",)
 
 

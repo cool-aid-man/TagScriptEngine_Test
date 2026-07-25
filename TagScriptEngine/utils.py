@@ -5,7 +5,6 @@ import re
 from inspect import isawaitable
 from typing import Any, Awaitable, Callable, Optional, Tuple, TypeVar, Union
 
-
 __all__: Tuple[str, ...] = ("truncate", "escape_content", "maybe_await")
 
 T = TypeVar("T")
