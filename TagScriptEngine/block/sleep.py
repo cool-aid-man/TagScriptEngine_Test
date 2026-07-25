@@ -89,9 +89,8 @@ class SleepBlock(Block):
             seconds = float(raw)
         except ValueError:
             return f"Sleep Parse Error: `{raw}` is not a number."
-        # `nan` and `inf` both survive float(); nan in particular poisons the
-        # budget check below, because every comparison against nan is False, so
-        # the running total stops rejecting anything.
+        # nan/inf survive float(); nan poisons the budget check below, since
+        # every comparison against it is False.
         if not math.isfinite(seconds):
             return f"Sleep Parse Error: `{raw}` is not a finite number."
         if seconds <= 0:

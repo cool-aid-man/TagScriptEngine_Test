@@ -49,9 +49,11 @@ class TestCaseBlocks(unittest.TestCase):
         self.assertEqual(self.engine.process("{upper(none)}").body, "NONE")
         self.assertEqual(self.engine.process("{lower(NONE)}").body, "none")
 
-    def test_missing_parameter_is_empty(self):
-        self.assertEqual(self.engine.process("{upper}").body, "")
-        self.assertEqual(self.engine.process("{lower}").body, "")
+    def test_missing_parameter_declines(self):
+        # Was "" (block consumed itself). Now declines like {math}, so a
+        # same-named variable can be read - see TestCaseBlocksDeclineWithoutParameter.
+        self.assertEqual(self.engine.process("{upper}").body, "{upper}")
+        self.assertEqual(self.engine.process("{lower}").body, "{lower}")
 
     def test_normal_usage(self):
         self.assertEqual(self.engine.process("{upper(abc)}").body, "ABC")
@@ -330,6 +332,42 @@ class TestControlUnparseableTakesElse(unittest.TestCase):
         # the seed adapter keeps the verb intact and the else branch is taken.
         seed = {"args": StringAdapter("(", escape=True)}
         self.assertEqual(self.engine.process("{if({args}==1):yes|no}", seed).body, "no")
+
+
+class TestCaseBlocksDeclineWithoutParameter(unittest.TestCase):
+    """{upper}/{lower} returned "" and consumed themselves, so a same-named
+    variable could never be read - unlike {math}, which declines."""
+
+    def setUp(self):
+        self.engine = Interpreter(
+            [
+                block.MathBlock(),
+                block.UpperBlock(),
+                block.LowerBlock(),
+                block.AssignmentBlock(),
+                block.LooseVariableGetterBlock(),
+            ]
+        )
+
+    def test_upper_matches_math(self):
+        self.assertEqual(
+            self.engine.process("{=(upper):zzz} {upper(hi)} {upper}").body, "HI zzz"
+        )
+        self.assertEqual(
+            self.engine.process("{=(math):zzz} {math:1+1} {math}").body, "2.0 zzz"
+        )
+
+    def test_lower_matches_math(self):
+        self.assertEqual(
+            self.engine.process("{=(lower):zzz} {lower(HI)} {lower}").body, "hi zzz"
+        )
+
+    def test_normal_use_unaffected(self):
+        self.assertEqual(self.engine.process("{upper(hi)}").body, "HI")
+        self.assertEqual(self.engine.process("{lower(HI)}").body, "hi")
+
+    def test_bare_block_with_no_variable_declines(self):
+        self.assertEqual(self.engine.process("{upper}").body, "{upper}")
 
 
 class TestRepeatActionBlocksAreConsumed(unittest.TestCase):

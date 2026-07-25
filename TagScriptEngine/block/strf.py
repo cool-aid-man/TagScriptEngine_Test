@@ -54,9 +54,8 @@ class StrfBlock(Block):
         if ctx.verb.parameter:
             if ctx.verb.parameter.isdigit():
                 try:
-                    # Must be tz-aware from the start: a bare fromtimestamp()
-                    # returns the *host's local* time, which the tzinfo stamp
-                    # further down would then mislabel as UTC.
+                    # tz-aware from the start: a bare fromtimestamp() returns
+                    # host-local time, which the tzinfo stamp below mislabels.
                     t = datetime.fromtimestamp(int(ctx.verb.parameter), tz=timezone.utc)
                 except Exception:
                     return

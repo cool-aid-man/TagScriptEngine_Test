@@ -26,12 +26,10 @@ from ..interpreter import Context
 __all__: Tuple[str, ...] = ("MathBlock",)
 
 
-# Ceilings for exponentiation. Floats raise OverflowError on their own, but
-# Python integers are arbitrary precision - `int ** int` never overflows, it
-# just keeps computing. `round`, `trunc` and `abs` all return ints, so
-# `{math:round(9)^round(9)^round(9)}` is 9**387420489: not an error, just an
-# unbounded amount of CPU and memory on the host's event loop. These have to be
-# checked before the operation rather than caught after it.
+# Floats raise OverflowError themselves, but `int ** int` is arbitrary
+# precision - it never overflows, it just keeps computing. round/trunc/abs all
+# return ints, so `{math:round(9)^round(9)^round(9)}` is 9**387420489 and hangs
+# the event loop. Must be checked before the operation, not caught after.
 MAX_EXPONENT: Final[int] = 1000
 MAX_RESULT_DIGITS: Final[int] = 1000
 
@@ -41,11 +39,11 @@ class _MathLimitError(Exception):
 
 
 def _guarded_pow(base: Any, exponent: Any) -> Any:
-    """``operator.pow`` with a ceiling on how large the result may get."""
+    """``operator.pow`` with a ceiling on the result size."""
     try:
         if abs(exponent) > MAX_EXPONENT:
             raise _MathLimitError(f"exponent {exponent} exceeds the maximum of {MAX_EXPONENT}")
-        # log10 estimates the digit count without computing the value itself.
+        # log10 estimates the digit count without computing the value.
         if base and abs(exponent) * math.log10(abs(base)) > MAX_RESULT_DIGITS:
             raise _MathLimitError(f"the result would exceed {MAX_RESULT_DIGITS} digits")
     except (TypeError, ValueError) as error:
@@ -253,9 +251,7 @@ class MathBlock(Block):
         try:
             return str(NSP.eval(cast(str, ctx.verb.payload).strip(" ")))
         except _MathLimitError as error:
-            # Report this one rather than swallowing it - silently leaving the
-            # raw `{math:...}` in the output gives no hint that the expression
-            # was refused for being too large.
+            # Report this one - a raw `{math:...}` gives no hint it was refused.
             return f"`MATH LIMIT EXCEEDED ({error})`"
         except Exception:
             return None
