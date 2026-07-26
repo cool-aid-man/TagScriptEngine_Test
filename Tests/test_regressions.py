@@ -707,5 +707,42 @@ class TestValueBlocksStillEcho(unittest.TestCase):
         self.assertEqual(engine.process("{=(math):zzz} {math:1+1} {math}").body, "2.0 zzz")
 
 
+class TestAllowedMentionsMerged(unittest.TestCase):
+    """The cog kept a near-identical copy of this block and registered that one,
+    so fixing the engine's copy alone left the bug live. Now single-sourced."""
+
+    def setUp(self):
+        self.engine = Interpreter([block.AllowedMentionsBlock()])
+
+    def test_all_three_aliases(self):
+        # `allowedmention` was only in the cog's copy before the merge.
+        for script in ("{allowedmentions}", "{allowedmention}", "{mentions}"):
+            response = self.engine.process(script)
+            self.assertEqual(response.body, "", script)
+            self.assertEqual(
+                response.actions["allowed_mentions"], {"mentions": True, "override": False}
+            )
+
+    def test_override_payload(self):
+        response = self.engine.process("{allowedmention:override}")
+        self.assertTrue(response.actions["allowed_mentions"]["override"])
+
+    def test_role_scoping(self):
+        response = self.engine.process("{allowedmentions(@Admin, Moderator):override}")
+        self.assertEqual(response.actions["allowed_mentions"]["mentions"], ["@Admin", "Moderator"])
+
+    def test_repeat_is_consumed_and_first_wins(self):
+        response = self.engine.process("{allowedmentions(A)}{allowedmentions(B)}")
+        self.assertEqual(response.body, "")
+        self.assertEqual(response.actions["allowed_mentions"]["mentions"], ["A"])
+
+    def test_unknown_payload_still_declines(self):
+        # will_accept rejects it, so the block never runs and the text passes
+        # through - that is the designed behaviour, not a leak.
+        self.assertEqual(
+            self.engine.process("{allowedmentions:bogus}").body, "{allowedmentions:bogus}"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
