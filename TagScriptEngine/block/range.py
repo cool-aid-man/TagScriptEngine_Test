@@ -62,11 +62,12 @@ class RangeBlock(verb_required_block(True, payload=True)):  # type: ignore
                 upper: float = float(spl[1])
                 # round(x * 10), not int(x) * 10 - truncating first silently
                 # dropped the decimals, so 5.5-7.5 became 5.0-7.0.
-                base: float = rng.randint(round(lower * 10), round(upper * 10)) / 10
-                return str(base)
+                low, high = sorted((round(lower * 10), round(upper * 10)))
+                return str(rng.randint(low, high) / 10)
             else:
-                lower = int(float(spl[0]))
-                upper = int(float(spl[1]))
-                return str(rng.randint(lower, upper))
+                # sorted() so a reversed range like 10-1 still works, rather
+                # than raising out of randint and echoing the raw block.
+                low, high = sorted((int(float(spl[0])), int(float(spl[1]))))
+                return str(rng.randint(low, high))
         except Exception:
             return None

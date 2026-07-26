@@ -351,6 +351,10 @@ class EmbedBlock(Block):
             return str(error)
         if length > 6000:
             return f"`MAX EMBED LENGTH REACHED ({length}/6000)`"
+        # An empty embed registers an action the host then tries to send, and
+        # Discord rejects the whole message. Consume without registering.
+        if not length and not embed.image and not embed.thumbnail:
+            return ""
         ctx.response.actions["embed"] = embed
         return ""
 
@@ -366,7 +370,9 @@ class EmbedBlock(Block):
                 embed = self.get_embed(ctx)
                 embed = self.update_embed(embed, lowered, ctx.verb.payload)
             else:
-                return
+                # Unknown attribute, or a known one with no value. Consume it -
+                # None would echo the raw block into the message.
+                return ""
         except EmbedParseError as error:
             return self.return_error(error)
 

@@ -603,5 +603,109 @@ class TestWarningsDeadCodeRemoved(unittest.TestCase):
         self.assertTrue(hasattr(tse, "TagScriptEngineDeprecationWarning"))
 
 
+class TestActionBlocksNeverEchoRawTagscript(unittest.TestCase):
+    """process() returning None means "not handled", so the literal
+    {block(...)} survived into the message. Action blocks must consume."""
+
+    def run_with(self, blocks, script):
+        return Interpreter(blocks).process(script).body
+
+    def test_override_consumes_every_form(self):
+        body = self.run_with(
+            [block.OverrideBlock()],
+            "hi {override} hi {override(x)} hi {override()} hi {override:} hi {override:x}",
+        )
+        self.assertEqual(body, "hi  hi  hi  hi  hi")
+
+    def test_sleep_consumes_bare_forms(self):
+        body = self.run_with(
+            [block.SleepBlock()], "hi {sleep} {sleep()} {sleep(x)} {sleep:} {sleep:x}"
+        )
+        self.assertNotIn("{sleep}", body)
+        self.assertNotIn("{sleep()}", body)
+        self.assertEqual(body.count("Sleep Parse Error"), 2)
+
+    def test_embed_consumes_every_form(self):
+        body = self.run_with(
+            [block.EmbedBlock()],
+            "hi {embed(bogus):x} {embed} {embed()} {embed(x)} {embed:} "
+            "{embed:x} {embed(title)}, {embed(color)}",
+        )
+        self.assertNotIn("{embed", body)
+
+    def test_empty_embed_is_not_registered(self):
+        # A registered empty embed made the host send a message Discord drops,
+        # so the whole tag output vanished.
+        response = Interpreter([block.EmbedBlock()]).process("hi {embed}")
+        self.assertNotIn("embed", response.actions)
+        self.assertEqual(response.body, "hi")
+
+    def test_embed_with_content_still_registers(self):
+        response = Interpreter([block.EmbedBlock()]).process("{embed(title):Hello}")
+        self.assertIn("embed", response.actions)
+        self.assertEqual(response.actions["embed"].title, "Hello")
+
+    def test_component_consumes_every_form(self):
+        body = self.run_with(
+            [block.ComponentBlock()],
+            "hi {component(text)}, {component(image)}, {component(thumbnail)}, {component(color)}",
+        )
+        self.assertNotIn("{component", body)
+
+    def test_list_out_of_bounds_renders_empty(self):
+        self.assertEqual(self.run_with([block.ListBlock()], "hi {list(99):90,105}"), "hi")
+
+    def test_ordinal_and_replace_report_errors(self):
+        self.assertIn("Ordinal Error", self.run_with([block.OrdinalBlock()], "{ord:abc}"))
+        self.assertIn(
+            "Replace Error", self.run_with([block.ReplaceBlock()], "{replace(noComma):x}")
+        )
+
+
+class TestRangeAcceptsReversedBounds(unittest.TestCase):
+    def setUp(self):
+        self.engine = Interpreter([block.RangeBlock()])
+
+    def test_reversed_range_is_sorted(self):
+        seen = {int(self.engine.process("{range:10-1}").body) for _ in range(60)}
+        self.assertGreaterEqual(min(seen), 1)
+        self.assertLessEqual(max(seen), 10)
+
+    def test_reversed_float_range(self):
+        seen = {float(self.engine.process("{rangef:7.5-5.5}").body) for _ in range(60)}
+        self.assertGreaterEqual(min(seen), 5.5)
+        self.assertLessEqual(max(seen), 7.5)
+
+    def test_unparseable_range_still_echoes(self):
+        self.assertEqual(self.engine.process("{range:abc}").body, "{range:abc}")
+
+
+class TestValueBlocksStillEcho(unittest.TestCase):
+    """Deliberate: for value blocks, echoing the block IS the error signal, and
+    it is what lets a variable of that name resolve. Do not 'fix' these."""
+
+    def assert_unchanged(self, blocks, script):
+        self.assertEqual(Interpreter(blocks).process(script).body, script)
+
+    def test_math(self):
+        self.assert_unchanged([block.MathBlock()], "hi {math} {math:x} {math(x)} {math()}")
+        self.assert_unchanged([block.MathBlock()], "hi {math:abc} {math} {math:}")
+
+    def test_strf(self):
+        self.assert_unchanged([block.StrfBlock()], "hi {strf(abc):%Y} {strf}")
+
+    def test_substring(self):
+        self.assert_unchanged(
+            [block.SubstringBlock()],
+            "hi {substr(abc):hello} {substr} {substr(x)} {substr(2)} {substr:} {substr:x}",
+        )
+
+    def test_bare_name_still_falls_through_to_a_variable(self):
+        engine = Interpreter(
+            [block.MathBlock(), block.AssignmentBlock(), block.LooseVariableGetterBlock()]
+        )
+        self.assertEqual(engine.process("{=(math):zzz} {math:1+1} {math}").body, "2.0 zzz")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -81,7 +81,8 @@ class SleepBlock(Block):
     def process(self, ctx: Context) -> Optional[str]:
         raw = ctx.verb.parameter or ctx.verb.payload
         if not raw:
-            return None
+            # Consume it - None would echo the raw block into the message.
+            return ""
 
         raw = raw.strip()
         try:

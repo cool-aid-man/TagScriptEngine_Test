@@ -23,9 +23,11 @@ class TestSleepBlock(unittest.TestCase):
     def test_payload_form(self):
         self.assertEqual(self.sleeps("{sleep:2}"), [{"index": 0, "seconds": 2.0}])
 
-    def test_bare_block_is_ignored(self):
+    def test_bare_block_is_consumed(self):
+        # Was asserted to echo "{sleep}". Sleep is an action block, so it now
+        # consumes the verb rather than leaking raw tagscript into the message.
         response = self.engine.process("{sleep}")
-        self.assertEqual(response.body, "{sleep}")
+        self.assertEqual(response.body, "")
         self.assertNotIn("sleeps", response.actions)
 
     def test_block_leaves_no_text(self):

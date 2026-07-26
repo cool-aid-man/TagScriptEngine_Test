@@ -185,7 +185,8 @@ class ComponentBlock(Block):
 
         if attribute == "text":
             if payload is None:
-                return None
+                # Consume it - None would echo the raw block into the message.
+                return ""
             if self._total_text(layout) + len(payload) > TEXT_LIMIT:
                 return f"`MAX COMPONENT TEXT LENGTH REACHED ({TEXT_LIMIT})`"
             if self._at_component_limit(layout):
@@ -205,7 +206,8 @@ class ComponentBlock(Block):
 
         if attribute in ("color", "colour"):
             if not payload:
-                return None
+                # Consume it - None would echo the raw block into the message.
+                return ""
             try:
                 color = self._parse_color(payload)
             except ComponentParseError as error:
@@ -225,7 +227,8 @@ class ComponentBlock(Block):
 
         if attribute == "thumbnail":
             if not payload:
-                return None
+                # Consume it - None would echo the raw block into the message.
+                return ""
             # Attach to the most recent text block, converting it to a section.
             for item in reversed(layout["items"]):
                 if item["type"] == "text":
@@ -241,14 +244,15 @@ class ComponentBlock(Block):
 
         if attribute == "image":
             if not payload:
-                return None
+                # Consume it - None would echo the raw block into the message.
+                return ""
             # Delimiters: ;; takes priority (same as embed fields); when ;; is
             # present, | and ~ are not used. Otherwise split on | or ~.
             split = helper_split(payload, double_semicolon=True)
             raw = split if split is not None else [payload]
             urls = [url.strip() for url in raw if url.strip()]
             if not urls:
-                return None
+                return ""
             # Only coalesce into the previous gallery when it is the most recent
             # item, so images keep document order relative to other blocks.
             items = layout["items"]
@@ -268,7 +272,7 @@ class ComponentBlock(Block):
                 gallery["urls"].append(url)
             return ""
 
-        return None
+        return ""
 
     @staticmethod
     def return_error(error: Exception) -> str:

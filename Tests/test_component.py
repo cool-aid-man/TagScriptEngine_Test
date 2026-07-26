@@ -179,9 +179,10 @@ class TestComponentBlock(unittest.TestCase):
         self.assertFalse(response.actions["components_v2"]["framed"])
 
     def test_empty_colour_payload_is_ignored(self):
-        # `{component(color)}` with no payload is a no-op rather than an error.
+        # A no-op, but consumed: it was asserted to echo "{component(color)}",
+        # which leaked raw tagscript into the message.
         response = self.engine.process("{component(color)}")
-        self.assertEqual(response.body, "{component(color)}")
+        self.assertEqual(response.body, "")
 
     # -- limits ------------------------------------------------------------
 
