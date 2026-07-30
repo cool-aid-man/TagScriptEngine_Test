@@ -42,6 +42,11 @@ class AllowedMentionsBlock(Block):
 
     **Parameter:** role, None
 
+    .. note::
+        The payload is case-sensitive: only lowercase ``override`` is accepted. Any
+        other payload - including ``Override`` - is declined, so the raw
+        ``{allowedmentions:...}`` stays in the message.
+
     **Behaviour Reference:**
 
     +---------------------------------------+---------------+-------------------+---------------------------+

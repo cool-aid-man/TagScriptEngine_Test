@@ -1,11 +1,12 @@
 """Regression tests for the 3.3.4 audit fixes."""
 
+import json
 import random
 import time
 import unittest
 
 from TagScriptEngine import Interpreter, StringAdapter, Verb, block
-from TagScriptEngine.block.helpers import helper_parse_if
+from TagScriptEngine.block.helpers import helper_parse_if, helper_split
 from TagScriptEngine.utils import truncate
 
 
@@ -742,6 +743,99 @@ class TestAllowedMentionsMerged(unittest.TestCase):
         self.assertEqual(
             self.engine.process("{allowedmentions:bogus}").body, "{allowedmentions:bogus}"
         )
+
+
+class TestEmbedFieldTruncation(unittest.TestCase):
+    """
+    A field over BOTH per-field limits used to raise ProcessError: the first
+    set_field_at replaced the field, so the second embed.fields.index(field)
+    lookup for the same (now stale) proxy raised ValueError.
+    """
+
+    def setUp(self):
+        self.engine = Interpreter([block.EmbedBlock()])
+
+    def _field(self, name, value, inline=False):
+        script = '{embed({"fields":[%s]})}' % json.dumps(
+            {"name": name, "value": value, "inline": inline}
+        )
+        response = self.engine.process(script)
+        return response.actions["embed"].fields[0]
+
+    def test_over_both_limits_does_not_crash(self):
+        field = self._field("N" * 300, "V" * 2000)
+        self.assertEqual(len(field.name), 256)
+        self.assertEqual(len(field.value), 1024)
+
+    def test_over_name_only_leaves_value_alone(self):
+        field = self._field("N" * 300, "ok")
+        self.assertEqual(len(field.name), 256)
+        self.assertEqual(field.value, "ok")
+
+    def test_over_value_only_leaves_name_alone(self):
+        field = self._field("ok", "V" * 2000)
+        self.assertEqual(field.name, "ok")
+        self.assertEqual(len(field.value), 1024)
+
+    def test_within_limits_untouched(self):
+        field = self._field("name", "value", inline=True)
+        self.assertEqual((field.name, field.value, field.inline), ("name", "value", True))
+
+    def test_every_over_limit_field_is_truncated(self):
+        # .index() matched by value, so two identical over-limit fields both
+        # resolved to index 0 and the second was left over the limit.
+        script = '{embed({"fields":[%s,%s]})}' % (
+            json.dumps({"name": "N" * 300, "value": "V" * 2000, "inline": False}),
+            json.dumps({"name": "N" * 300, "value": "V" * 2000, "inline": False}),
+        )
+        fields = self.engine.process(script).actions["embed"].fields
+        self.assertEqual([(len(f.name), len(f.value)) for f in fields], [(256, 1024)] * 2)
+
+
+class TestMathBlockRealResultsOnly(unittest.TestCase):
+    """
+    A fractional exponent on a negative base returned a Python complex, whose
+    repr leaked into the message. It now declines, like {math:sqrt(-1)}.
+    """
+
+    def setUp(self):
+        self.engine = Interpreter([block.MathBlock()])
+
+    def test_complex_result_declines(self):
+        for script in ("{math:(0-2)^0.5}", "{math:sqrt(-1)}"):
+            self.assertEqual(self.engine.process(script).body, script)
+
+    def test_real_powers_still_work(self):
+        self.assertAlmostEqual(float(self.engine.process("{math:2^0.5}").body), 2**0.5)
+        self.assertEqual(float(self.engine.process("{math:2^10}").body), 1024)
+        self.assertAlmostEqual(float(self.engine.process("{math:(0-2)^3}").body), -8)
+
+    def test_wide_int_result_does_not_raise(self):
+        # math.isfinite() converts to float, so an int past ~1.8e308 raised
+        # OverflowError out of process(). int**int stays exact, and
+        # round()/trunc() feed the pow ints, so this is reachable from a tag.
+        self.assertEqual(self.engine.process("{math:round(10)^round(400)}").body, "1" + "0" * 400)
+
+
+class TestHelperSplitEscapedDelimiter(unittest.TestCase):
+    """
+    Pins the escaped-delimiter behaviour as intended, not a bug. An escaped `|`
+    is a literal, so it neither splits nor falls through to `~` - a payload that
+    escaped its only delimiter simply has no split, and callers that need 2-3
+    parts raise their own parse error. Do not "fix" this into a tilde fallback.
+    """
+
+    def test_escaped_only_pipe_does_not_split(self):
+        self.assertEqual(helper_split(r"a\|b"), [r"a\|b"])
+
+    def test_escaped_pipe_does_not_fall_through_to_tilde(self):
+        self.assertEqual(helper_split(r"a\|b~c"), [r"a\|b~c"])
+
+    def test_unescaped_pipe_still_splits(self):
+        self.assertEqual(helper_split("a|b"), ["a", "b"])
+
+    def test_escaped_pipe_alongside_a_real_pipe_splits_on_the_real_one(self):
+        self.assertEqual(helper_split(r"a\|b|c"), [r"a\|b", "c"])
 
 
 if __name__ == "__main__":

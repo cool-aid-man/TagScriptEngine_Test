@@ -60,7 +60,8 @@ class SubstringBlock(verb_required_block(True, parameter=True)):  # type: ignore
 
         - For Single Index: Starting index is ``inclusive`` to the end of the string.
         - For Range: Starting index is ``inclusive``, while the ending index is ``exclusive``.
-        - Negative indices are not supported.
+        - Negative indices are not supported. A negative index (``{substr(-3):Hello}``)
+          is declined, so the raw ``{substr(...)}`` stays in the message.
 
     """
 

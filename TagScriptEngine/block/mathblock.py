@@ -245,15 +245,33 @@ class MathBlock(Block):
 
         {m:sqrt(144)}
         # 12.0
+
+    .. note::
+        An expression with no real, finite result - ``1/0``, ``5%0``, ``sqrt(-1)``,
+        ``(0-2)^0.5`` - is declined, so the raw ``{math:...}`` stays in the message.
+        A bare ``{math}`` is declined too, which is what lets a variable named
+        ``math`` be read.
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("math", "m", "+", "calc")
 
     def process(self, ctx: Context) -> TypingOptional[str]:
         try:
-            return str(NSP.eval(cast(str, ctx.verb.payload).strip(" ")))
+            result = NSP.eval(cast(str, ctx.verb.payload).strip(" "))
         except _MathLimitError as error:
             # Report this one - a raw `{math:...}` gives no hint it was refused.
             return f"`MATH LIMIT EXCEEDED ({error})`"
         except Exception:
             return None
+        # ints first, and without isfinite: they are always finite, and
+        # isfinite() converts to float, which raises OverflowError past ~1.8e308.
+        # round/trunc/abs keep int**int exact, so _guarded_pow's 1000-digit
+        # ceiling lets through ints far wider than a float.
+        if isinstance(result, int):
+            return str(result)
+        # A fractional exponent on a negative base returns a Python complex, and
+        # str() of it leaks the repr into the message. Decline instead, which is
+        # what {math:sqrt(-1)} already does for the same "no real result" case.
+        if not isinstance(result, float) or not math.isfinite(result):
+            return None
+        return str(result)

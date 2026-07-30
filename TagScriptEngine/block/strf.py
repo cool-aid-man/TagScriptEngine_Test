@@ -41,6 +41,12 @@ class StrfBlock(Block):
 
         {unix}
         # 1629182008
+
+    .. note::
+        The timestamp must be a digit-only epoch or an ISO 8601 string. Anything
+        else - including a negative epoch (``{strf(-100):%Y}``) - is declined, so
+        the raw ``{strf(...)}`` stays in the message. A ``{strf}`` with no format
+        payload is declined too.
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("strf", "unix")

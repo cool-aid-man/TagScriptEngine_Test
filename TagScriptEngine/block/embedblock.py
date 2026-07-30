@@ -321,23 +321,21 @@ class EmbedBlock(Block):
                 url=embed.author.url,
                 icon_url=embed.author.icon_url,
             )
-        for field in embed.fields:
-            if field.name and len(field.name) > FIELD_LIMITS["field.name"]:
-                idx = embed.fields.index(field)
-                embed.set_field_at(
-                    idx,
-                    name=truncate(field.name, max=FIELD_LIMITS["field.name"]),
-                    value=field.value,
-                    inline=field.inline,
-                )
-            if field.value and len(field.value) > FIELD_LIMITS["field.value"]:
-                idx = embed.fields.index(field)
-                embed.set_field_at(
-                    idx,
-                    name=field.name,
-                    value=truncate(field.value, max=FIELD_LIMITS["field.value"]),
-                    inline=field.inline,
-                )
+        # Addressed by index, and one set_field_at per field: set_field_at
+        # replaces the field, which invalidates the proxy a second
+        # `embed.fields.index(field)` would look for - and truncating the name in
+        # its own call re-passed the untruncated value (and vice versa).
+        for idx, field in enumerate(embed.fields):
+            name, value = field.name, field.value
+            over_name = bool(name) and len(name) > FIELD_LIMITS["field.name"]
+            over_value = bool(value) and len(value) > FIELD_LIMITS["field.value"]
+            if not (over_name or over_value):
+                continue
+            if over_name:
+                name = truncate(name, max=FIELD_LIMITS["field.name"])
+            if over_value:
+                value = truncate(value, max=FIELD_LIMITS["field.value"])
+            embed.set_field_at(idx, name=name, value=value, inline=field.inline)
 
     @staticmethod
     def return_error(error: Exception) -> str:

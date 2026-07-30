@@ -48,6 +48,11 @@ class RangeBlock(verb_required_block(True, payload=True)):  # type: ignore
         Your lucky number is {my_number}.
         # Your lucky number is 91.
         # Returns the same number for 776855156032798761, for the same range (1-100).
+
+    .. note::
+        The payload must be two numbers joined by ``-``. Anything else - a single
+        number (``{range:10}``) or non-numeric bounds (``{range:a-b}``) - is
+        declined, so the raw ``{range:...}`` stays in the message.
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("rangef", "range")
