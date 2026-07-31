@@ -50,13 +50,9 @@ class CooldownBlock(verb_required_block(True, payload=True, parameter=True)):  #
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("cooldown",)
     COOLDOWNS: Dict[Any, CooldownMapping] = {}
-    MAX_COOLDOWNS: int = 1024
 
     @classmethod
-    def create_cooldown(cls, key: Any, rate: int, per: float) -> CooldownMapping:
-        # evict the oldest entry so hosts that key cooldowns by message don't grow unbounded
-        while len(cls.COOLDOWNS) >= cls.MAX_COOLDOWNS:
-            cls.COOLDOWNS.pop(next(iter(cls.COOLDOWNS)))
+    def create_cooldown(cls, key: Any, rate: float, per: int) -> CooldownMapping:
         cooldown = CooldownMapping.from_cooldown(rate, per, lambda x: x)
         cls.COOLDOWNS[key] = cooldown
         return cooldown
@@ -65,11 +61,10 @@ class CooldownBlock(verb_required_block(True, payload=True, parameter=True)):  #
         verb = ctx.verb
         try:
             rate, per = cast(List[str], helper_split(cast(str, verb.parameter), maxsplit=1))
-            rate = int(rate)
-            per = float(per)
+            per = int(per)
+            rate = float(rate)
         except (ValueError, TypeError):
-            # fail closed: a malformed parameter must not silently disable the cooldown
-            return "[cooldown error: invalid parameter, expected cooldown(rate|per)]"
+            return
 
         if split := helper_split(cast(str, verb.payload), False, maxsplit=1):
             key, message = split

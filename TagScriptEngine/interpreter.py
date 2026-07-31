@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-from inspect import isawaitable
 from itertools import islice
 from typing import Any, Dict, List, Optional, Protocol, Tuple, cast
 from typing_extensions import TypeAlias
@@ -80,9 +79,9 @@ def build_node_tree(message: str) -> List[Node]:
     previous: str = r""
     starts: List[int] = []
     for idx, char in enumerate(message):
-        if char == "{" and previous != "\\":
+        if char == "{" and previous != r"\\":
             starts.append(idx)
-        if char == "}" and previous != "\\":
+        if char == "}" and previous != r"\\":
             if not starts:
                 continue
             coords: Tuple[int, int] = (starts.pop(), idx)
@@ -269,15 +268,6 @@ class Interpreter(_Interpreter):
         acceptors = self._get_acceptors(ctx)
         for b in acceptors:
             value = b.process(ctx)
-            if isawaitable(value):
-                raise ProcessError(
-                    TypeError(
-                        f"{type(b).__name__}.process returned an awaitable; "
-                        "use AsyncInterpreter for async blocks"
-                    ),
-                    ctx.response,
-                    self,
-                )
             if value is not None:  # Value found? We're done here.
                 value = str(value)
                 node.output = value

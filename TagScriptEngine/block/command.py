@@ -129,10 +129,8 @@ class SequentialGather(Awaitable[T]):
 
     async def __aenter__(self) -> List[T]:
         async with self.__lock:
-            for index, coro in enumerate(self.__iterator):
-                if index:
-                    # Space out consecutive awaitables to avoid rate-limit bursts.
-                    await asyncio.sleep(0.10)
+            for coro in self.__iterator:
+                await asyncio.sleep(0.10)
                 result: T = await coro
                 self.__results.append(result)
         return self.__results

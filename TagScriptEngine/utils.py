@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from inspect import isawaitable
-from typing import Any, Awaitable, Callable, Optional, Tuple, TypeVar, Union
+from typing import Any, Awaitable, Callable, Tuple, TypeVar, Union
 
 
 __all__: Tuple[str, ...] = ("truncate", "escape_content", "maybe_await")
@@ -40,17 +40,17 @@ def truncate(text: str, *, max: int = 2000, var: str = "...") -> str:
     return truncated + var
 
 
-def escape_content(string: Optional[str]) -> Optional[str]:
+def escape_content(string: str) -> str:
     """
     Escapes given input to avoid tampering with engine/block behavior.
 
     Returns
     -------
-    Optional[str]
-        The escaped content, or ``None`` if ``None`` was passed.
+    str
+        The escaped content.
     """
     if string is None:
-        return None
+        return
     return pattern.sub(_sub_match, string)
 
 

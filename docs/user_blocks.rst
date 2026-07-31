@@ -44,12 +44,6 @@ Command Block
 
 .. autoclass:: TagScriptEngine.block.CommandBlock
 
----------------
-Component Block
----------------
-
-.. autoclass:: TagScriptEngine.block.ComponentBlock
-
 --------------
 Contains Block
 --------------
@@ -216,12 +210,6 @@ ShortCutRedirect Block
 ----------------------
 
 .. autoclass:: TagScriptEngine.block.ShortCutRedirectBlock
-
------------
-Sleep Block
------------
-
-.. autoclass:: TagScriptEngine.block.SleepBlock
 
 ----------
 STRF Block
