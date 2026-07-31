@@ -709,6 +709,21 @@ class TestActionBlocksNeverEchoRawTagscript(unittest.TestCase):
         self.assertIn("embed", response.actions)
         self.assertEqual(response.actions["embed"].title, "Hello")
 
+    def test_non_text_only_embed_still_registers(self):
+        # len() counts text only, so these looked empty and were dropped.
+        for script in ("{embed(color):red}", "{embed(url):https://x/}"):
+            self.assertIn("embed", Interpreter([block.EmbedBlock()]).process(script).actions)
+
+    def test_colour_set_before_any_text_survives(self):
+        # The embed is built across several blocks; one that is not registered is
+        # one the next block cannot add to, so a colour-first embed lost it.
+        response = Interpreter([block.EmbedBlock()]).process(
+            "{embed(color):red}{embed(description):hi}"
+        )
+        embed = response.actions["embed"]
+        self.assertEqual(embed.description, "hi")
+        self.assertIsNotNone(embed.colour)
+
     def test_component_consumes_every_form(self):
         body = self.run_with(
             [block.ComponentBlock()],

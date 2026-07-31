@@ -52,19 +52,18 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. caution::
         - You can name variables with **anything** ``except`` existing block names or aliases.
-        - A **block always wins** over a variable of the same name. Naming a
-          variable after a block does not disable the block - it makes the
-          variable unreachable in any form the block itself handles.
-        - The one exception is a form the block *declines*. ``{math}`` with no
-          payload is not something the math block can do, so it passes and the
-          variable is read::
+        - Which one wins depends on the order the host registered its blocks:
+          the interpreter uses the **first** block that returns a value. Tags
+          registers the variable getters ahead of everything else, so there a
+          variable **shadows** a block of the same name::
 
-            {=(upper):zzz} {upper(hi)}   # HI   - the block handles this
-            {=(math):zzz} {math:1+1}     # 2.0  - the block handles this
-            {=(math):zzz} {math}         # zzz  - the block declines, variable wins
+            {=(del):hello} {del}    # hello - the variable is read
+                                    # not the delete block, which would have
+                                    # silently deleted the invoking message
 
-        - So: pick a name that is not a block name or alias, and this never
-          comes up.
+        - Relying on that is still a trap - the same script behaves differently
+          on a host that orders its blocks the other way. Pick a name that is
+          not a block name or alias and this never comes up.
 
     .. raw:: html
 

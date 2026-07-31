@@ -351,7 +351,19 @@ class EmbedBlock(Block):
             return f"`MAX EMBED LENGTH REACHED ({length}/6000)`"
         # An empty embed registers an action the host then tries to send, and
         # Discord rejects the whole message. Consume without registering.
-        if not length and not embed.image and not embed.thumbnail:
+        #
+        # len() only counts the text fields, so every non-text attribute has to
+        # be named here: a tag builds its embed across several blocks, and one
+        # that is not registered is one the next block cannot add to. Dropping a
+        # colour-first `{embed(color):red}{embed(description):hi}` lost the colour.
+        if not (
+            length
+            or embed.colour
+            or embed.url
+            or embed.timestamp
+            or embed.image
+            or embed.thumbnail
+        ):
             return ""
         ctx.response.actions["embed"] = embed
         return ""
