@@ -255,16 +255,10 @@ class EmbedBlock(Block):
         except (json.decoder.JSONDecodeError, ValueError) as error:
             raise EmbedParseError(error) from error
 
-        if not isinstance(data, dict):
-            raise EmbedParseError("The embed JSON must be an object.")
         if data.get("embed"):
             data = data["embed"]
-            if not isinstance(data, dict):
-                raise EmbedParseError('The "embed" key must be an object.')
-        if timestamp := data.get("timestamp"):
-            if not isinstance(timestamp, str):
-                raise EmbedParseError('The "timestamp" key must be a string.')
-            data["timestamp"] = timestamp.strip("Z")
+        if data.get("timestamp"):
+            data["timestamp"] = data["timestamp"].strip("Z")
 
         color = data.pop("color", data.pop("colour", None))
 

@@ -20,7 +20,7 @@ class _Verb(Protocol):
 
     def open_parameter(self, i: int) -> None: ...
 
-    def close_parameter(self, i: int, at_colon: bool = False) -> bool: ...
+    def close_parameter(self, i: int) -> bool: ...
 
 
 class Verb(_Verb):
@@ -98,7 +98,7 @@ class Verb(_Verb):
         self.parsed_string = verb_string[1:-1][:limit]
         self.parsed_length = len(self.parsed_string)
         self.dec_depth = 0
-        self.dec_start: Optional[int] = None
+        self.dec_start = 0
         self.skip_next = False
 
         parse_parameter = (
@@ -131,10 +131,7 @@ class Verb(_Verb):
     def _parse_dot_parameter(self, i: int, v: str) -> bool:
         if v == ".":
             self.open_parameter(i)
-        elif v == ":" and self.dec_depth:
-            # the colon both closes the parameter and starts the payload
-            return self.close_parameter(i, at_colon=True)
-        elif i == self.parsed_length - 1 and self.dec_depth:
+        elif (v == ":" or i == self.parsed_length - 1) and self.dec_depth:
             return self.close_parameter(i + 1)
         return False
 
@@ -146,21 +143,18 @@ class Verb(_Verb):
 
     def open_parameter(self, i: int) -> None:
         self.dec_depth += 1
-        if self.dec_start is None:
+        if not self.dec_start:
             self.dec_start = i
             self.declaration = self.parsed_string[:i]
 
-    def close_parameter(self, i: int, at_colon: bool = False) -> bool:
+    def close_parameter(self, i: int) -> bool:
         self.dec_depth -= 1
         if self.dec_depth == 0:
             self.parameter = self.parsed_string[self.dec_start + 1 : i]
-            if at_colon:
-                self.payload = self.parsed_string[i + 1 :]
-            else:
-                try:
-                    if self.parsed_string[i + 1] == ":":
-                        self.payload = self.parsed_string[i + 2 :]
-                except IndexError:
-                    pass
+            try:
+                if self.parsed_string[i + 1] == ":":
+                    self.payload = self.parsed_string[i + 2 :]
+            except IndexError:
+                pass
             return True
         return False

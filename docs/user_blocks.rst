@@ -217,12 +217,6 @@ ShortCutRedirect Block
 
 .. autoclass:: TagScriptEngine.block.ShortCutRedirectBlock
 
------------
-Sleep Block
------------
-
-.. autoclass:: TagScriptEngine.block.SleepBlock
-
 ----------
 STRF Block
 ----------

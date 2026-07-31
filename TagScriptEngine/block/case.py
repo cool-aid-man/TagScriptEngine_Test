@@ -33,9 +33,8 @@ class UpperBlock(Block):
     ACCEPTED_NAMES: Tuple[str, ...] = ("upper", "uppercase")
 
     def process(self, ctx: Context) -> str:
-        if ctx.verb.parameter is None:
-            return ""
-        return ctx.verb.parameter.upper()
+        text = str(ctx.verb.parameter).upper()
+        return "" if text == "NONE" else text
 
 
 class LowerBlock(Block):
@@ -62,6 +61,5 @@ class LowerBlock(Block):
     ACCEPTED_NAMES: Tuple[str, ...] = ("lower", "lowercase")
 
     def process(self, ctx: Context) -> str:
-        if ctx.verb.parameter is None:
-            return ""
-        return ctx.verb.parameter.lower()
+        text = str(ctx.verb.parameter).lower()
+        return "" if text == "none" else text

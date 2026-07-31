@@ -44,7 +44,8 @@ def removal(
     level: int = 3,
 ) -> Callable[[Callable[_P, _T]], Callable[_P, _T]]:
     def decorator(func: Callable[_P, _T]) -> Callable[_P, _T]:
-        @functools.wraps(func)
+        functools.wraps(func)
+
         def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _T:
             remove(name or func.__name__, reason=reason, version=version, level=level)
             return func(*args, **kwargs)
@@ -76,7 +77,8 @@ def deprecated(
     level: int = 3,
 ) -> Callable[[Callable[_P, _T]], Callable[_P, _T]]:
     def decorator(func: Callable[_P, _T]) -> Callable[_P, _T]:
-        @functools.wraps(func)
+        functools.wraps(func)
+
         def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _T:
             depricate(name or func.__name__, reason=reason, version=version, level=level)
             return func(*args, **kwargs)

@@ -59,8 +59,6 @@ use.
 
 `pyparsing`
 
-`typing_extensions`
-
 `discord.py`
 
 `Red-DiscordBot` [optional]

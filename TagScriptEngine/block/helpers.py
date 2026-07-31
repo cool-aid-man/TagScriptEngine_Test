@@ -88,22 +88,22 @@ def helper_parse_if(string: str) -> Optional[bool]:
         return value
     try:
         if "!=" in string:
-            spl = string.split("!=", 1)
+            spl = string.split("!=")
             return spl[0].strip() != spl[1].strip()
         if "==" in string:
-            spl = string.split("==", 1)
+            spl = string.split("==")
             return spl[0].strip() == spl[1].strip()
         if ">=" in string:
-            spl = string.split(">=", 1)
+            spl = string.split(">=")
             return float(spl[0].strip()) >= float(spl[1].strip())
         if "<=" in string:
-            spl = string.split("<=", 1)
+            spl = string.split("<=")
             return float(spl[0].strip()) <= float(spl[1].strip())
         if ">" in string:
-            spl = string.split(">", 1)
+            spl = string.split(">")
             return float(spl[0].strip()) > float(spl[1].strip())
         if "<" in string:
-            spl = string.split("<", 1)
+            spl = string.split("<")
             return float(spl[0].strip()) < float(spl[1].strip())
     except Exception:
         pass
