@@ -6,6 +6,7 @@ from typing import Optional, Tuple, cast
 from ..interface import Block
 from ..interpreter import Context
 
+
 __all__: Tuple[str, ...] = ("StrfBlock",)
 
 
@@ -41,12 +42,6 @@ class StrfBlock(Block):
 
         {unix}
         # 1629182008
-
-    .. note::
-        The timestamp must be a digit-only epoch or an ISO 8601 string. Anything
-        else - including a negative epoch (``{strf(-100):%Y}``) - is declined, so
-        the raw ``{strf(...)}`` stays in the message. A ``{strf}`` with no format
-        payload is declined too.
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("strf", "unix")
@@ -59,8 +54,9 @@ class StrfBlock(Block):
         if ctx.verb.parameter:
             if ctx.verb.parameter.isdigit():
                 try:
-                    # tz-aware from the start: a bare fromtimestamp() returns
-                    # host-local time, which the tzinfo stamp below mislabels.
+                    # Must be tz-aware from the start: a bare fromtimestamp()
+                    # returns the *host's local* time, which the tzinfo stamp
+                    # further down would then mislabel as UTC.
                     t = datetime.fromtimestamp(int(ctx.verb.parameter), tz=timezone.utc)
                 except Exception:
                     return

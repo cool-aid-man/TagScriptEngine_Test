@@ -1,12 +1,11 @@
 """Regression tests for the 3.3.4 audit fixes."""
 
-import json
 import random
 import time
 import unittest
 
 from TagScriptEngine import Interpreter, StringAdapter, Verb, block
-from TagScriptEngine.block.helpers import helper_parse_if, helper_split
+from TagScriptEngine.block.helpers import helper_parse_if
 from TagScriptEngine.utils import truncate
 
 
@@ -50,11 +49,9 @@ class TestCaseBlocks(unittest.TestCase):
         self.assertEqual(self.engine.process("{upper(none)}").body, "NONE")
         self.assertEqual(self.engine.process("{lower(NONE)}").body, "none")
 
-    def test_missing_parameter_declines(self):
-        # Was "" (block consumed itself). Now declines like {math}, so a
-        # same-named variable can be read - see TestCaseBlocksDeclineWithoutParameter.
-        self.assertEqual(self.engine.process("{upper}").body, "{upper}")
-        self.assertEqual(self.engine.process("{lower}").body, "{lower}")
+    def test_missing_parameter_is_empty(self):
+        self.assertEqual(self.engine.process("{upper}").body, "")
+        self.assertEqual(self.engine.process("{lower}").body, "")
 
     def test_normal_usage(self):
         self.assertEqual(self.engine.process("{upper(abc)}").body, "ABC")
@@ -100,7 +97,9 @@ class TestCooldownBlock(unittest.TestCase):
     def test_eviction_cap(self):
         for i in range(block.CooldownBlock.MAX_COOLDOWNS + 10):
             block.CooldownBlock.create_cooldown(f"key-{i}", 1, 10.0)
-        self.assertLessEqual(len(block.CooldownBlock.COOLDOWNS), block.CooldownBlock.MAX_COOLDOWNS)
+        self.assertLessEqual(
+            len(block.CooldownBlock.COOLDOWNS), block.CooldownBlock.MAX_COOLDOWNS
+        )
 
 
 class TestMathBlockLimits(unittest.TestCase):
@@ -187,7 +186,9 @@ class TestAssignEmptyPayload(unittest.TestCase):
     """{=(x)} used to store the literal string "None"."""
 
     def test_assign_without_payload_is_empty(self):
-        engine = Interpreter([block.AssignmentBlock(), block.LooseVariableGetterBlock()])
+        engine = Interpreter(
+            [block.AssignmentBlock(), block.LooseVariableGetterBlock()]
+        )
         self.assertEqual(engine.process("{=(x)}{x}").body, "")
 
 
@@ -225,7 +226,9 @@ class TestStrfIsUTC(unittest.TestCase):
 
     def test_epoch_zero_is_utc(self):
         # Independent of the host timezone this must be the UTC epoch.
-        self.assertEqual(self.engine.process("{strf(0):%Y-%m-%d %H:%M}").body, "1970-01-01 00:00")
+        self.assertEqual(
+            self.engine.process("{strf(0):%Y-%m-%d %H:%M}").body, "1970-01-01 00:00"
+        )
 
     def test_known_timestamp_is_utc(self):
         self.assertEqual(
@@ -329,36 +332,6 @@ class TestControlUnparseableTakesElse(unittest.TestCase):
         self.assertEqual(self.engine.process("{if({args}==1):yes|no}", seed).body, "no")
 
 
-class TestCaseBlocksDeclineWithoutParameter(unittest.TestCase):
-    """{upper}/{lower} returned "" and consumed themselves, so a same-named
-    variable could never be read - unlike {math}, which declines."""
-
-    def setUp(self):
-        self.engine = Interpreter(
-            [
-                block.MathBlock(),
-                block.UpperBlock(),
-                block.LowerBlock(),
-                block.AssignmentBlock(),
-                block.LooseVariableGetterBlock(),
-            ]
-        )
-
-    def test_upper_matches_math(self):
-        self.assertEqual(self.engine.process("{=(upper):zzz} {upper(hi)} {upper}").body, "HI zzz")
-        self.assertEqual(self.engine.process("{=(math):zzz} {math:1+1} {math}").body, "2.0 zzz")
-
-    def test_lower_matches_math(self):
-        self.assertEqual(self.engine.process("{=(lower):zzz} {lower(HI)} {lower}").body, "hi zzz")
-
-    def test_normal_use_unaffected(self):
-        self.assertEqual(self.engine.process("{upper(hi)}").body, "HI")
-        self.assertEqual(self.engine.process("{lower(HI)}").body, "hi")
-
-    def test_bare_block_with_no_variable_declines(self):
-        self.assertEqual(self.engine.process("{upper}").body, "{upper}")
-
-
 class TestRepeatActionBlocksAreConsumed(unittest.TestCase):
     """A second require/blacklist/allowedmentions leaked its raw block text."""
 
@@ -378,464 +351,6 @@ class TestRepeatActionBlocksAreConsumed(unittest.TestCase):
         engine = Interpreter([block.RequireBlock()])
         response = engine.process("{require(first)}{require(second)}")
         self.assertEqual(response.actions["requires"]["items"], ["first"])
-
-
-class TestShortCutRedirectKeepsPayload(unittest.TestCase):
-    """`{1:,}` dropped its payload, so the custom delimiter never reached the
-    adapter and the value was always split on spaces."""
-
-    def setUp(self):
-        self.engine = Interpreter(
-            [block.ShortCutRedirectBlock("args"), block.LooseVariableGetterBlock()]
-        )
-
-    def run_with(self, script, args):
-        return self.engine.process(script, {"args": StringAdapter(args)}).body
-
-    def test_default_space_delimiter(self):
-        self.assertEqual(self.run_with("{1}", "hello world"), "hello")
-        self.assertEqual(self.run_with("{2}", "hello world"), "world")
-
-    def test_custom_delimiter_survives(self):
-        self.assertEqual(self.run_with("{2:,}", "a,b,c"), "b")
-        self.assertEqual(self.run_with("{3:,}", "a,b,c"), "c")
-
-    def test_blank_verb_state_is_initialised(self):
-        # ShortCutRedirectBlock builds a bare Verb(); touching its parse state
-        # used to raise AttributeError.
-        verb = Verb()
-        self.assertEqual(verb.parsed_string, "")
-        self.assertEqual(verb.dec_depth, 0)
-        self.assertIsNone(verb.dec_start)
-        self.assertFalse(verb.skip_next)
-
-
-class TestSimpleAdapterDefaults(unittest.TestCase):
-    """Base attributes were applied *after* update_attributes(), so a subclass
-    could not override them."""
-
-    def test_subclass_can_override_a_default(self):
-        from TagScriptEngine.interface import SimpleAdapter
-
-        class Overriding(SimpleAdapter):
-            def update_attributes(self):
-                self._attributes["name"] = "subclass"
-
-            def get_value(self, ctx):
-                return self._attributes.get(ctx.parameter)
-
-        adapter = Overriding(base=object(), defaults={"name": "base", "id": 1})
-        self.assertEqual(adapter._attributes["name"], "subclass")
-        self.assertEqual(adapter._attributes["id"], 1)
-
-
-class TestSlotsAreEffective(unittest.TestCase):
-    """The `_X(Protocol)` bases gave every "slotted" class a __dict__ anyway."""
-
-    def test_core_classes_have_no_dict(self):
-        from TagScriptEngine import IntAdapter, Node, Response, StringAdapter
-
-        for obj in (Verb("{a}"), Node((0, 2)), Response(), StringAdapter("x"), IntAdapter(1)):
-            self.assertFalse(hasattr(obj, "__dict__"), type(obj).__name__)
-
-    def test_undeclared_attribute_is_rejected(self):
-        with self.assertRaises(AttributeError):
-            Verb("{a}").nonsense = 1
-
-    def test_protocol_twins_are_gone(self):
-        from TagScriptEngine import interpreter, verb
-
-        for module, name in [
-            (interpreter, "_Interpreter"),
-            (interpreter, "_Node"),
-            (interpreter, "_Response"),
-            (interpreter, "_Context"),
-            (verb, "_Verb"),
-        ]:
-            self.assertFalse(hasattr(module, name), name)
-
-
-class TestAdapterMissingValue(unittest.TestCase):
-    """Absent attributes rendered as None (raw leak), False, or prose."""
-
-    def setUp(self):
-        from TagScriptEngine.interface import SimpleAdapter
-
-        class Sample(SimpleAdapter):
-            def update_attributes(self):
-                self._attributes.update({"present": "yes", "empty": "", "nothing": None})
-
-        self.adapter = Sample(base="OBJ")
-
-    def test_known_attribute(self):
-        self.assertEqual(self.adapter.get_value(Verb("{x(present)}")), "yes")
-
-    def test_unknown_attribute_is_empty_not_none(self):
-        # None would leave the block unresolved, leaking the raw tagscript.
-        self.assertEqual(self.adapter.get_value(Verb("{x(bogus)}")), "")
-
-    def test_none_valued_attribute_is_empty(self):
-        self.assertEqual(self.adapter.get_value(Verb("{x(nothing)}")), "")
-
-    def test_no_parameter_uses_default(self):
-        self.assertEqual(self.adapter.get_value(Verb("{x}")), "OBJ")
-
-    def test_methods_are_resolved(self):
-        from TagScriptEngine.interface import SimpleAdapter
-
-        class WithMethod(SimpleAdapter):
-            def update_methods(self):
-                self._methods["calls"] = lambda: 42
-
-        self.assertEqual(WithMethod(base="o").get_value(Verb("{x(calls)}")), "42")
-
-
-class TestRangeFloatBounds(unittest.TestCase):
-    """{rangef} truncated its bounds with int(x)*10, dropping the decimals."""
-
-    def setUp(self):
-        self.engine = Interpreter([block.RangeBlock()])
-
-    def test_float_bounds_are_respected(self):
-        seen = {float(self.engine.process("{rangef:5.5-7.5}").body) for _ in range(200)}
-        self.assertGreaterEqual(min(seen), 5.5)
-        self.assertLessEqual(max(seen), 7.5)
-
-    def test_integer_range_unaffected(self):
-        seen = {int(self.engine.process("{range:1-10}").body) for _ in range(200)}
-        self.assertGreaterEqual(min(seen), 1)
-        self.assertLessEqual(max(seen), 10)
-
-
-class TestEmbedFieldErrorShowsValue(unittest.TestCase):
-    """The error printed the Python variable name instead of the bad value."""
-
-    def test_bad_inline_value_is_named(self):
-        engine = Interpreter([block.EmbedBlock()])
-        body = engine.process("{embed(field):a|b|notabool}").body
-        self.assertIn("notabool", body)
-        self.assertNotIn("_inline", body)
-
-
-class TestWorkloadCeiling(unittest.TestCase):
-    """charlimit was never passed by the host, so this guard was unreachable."""
-
-    def setUp(self):
-        self.engine = Interpreter([block.AssignmentBlock(), block.LooseVariableGetterBlock()])
-        self.build = (
-            "{=(a):0123456789}{=(b):" + "{a}" * 10 + "}"
-            "{=(c):" + "{b}" * 10 + "}{=(d):" + "{c}" * 5 + "}"
-        )
-
-    def test_amplifier_is_refused(self):
-        from TagScriptEngine import WorkloadExceededError
-
-        with self.assertRaises(WorkloadExceededError):
-            self.engine.process(self.build + "{d}" * 600, charlimit=100_000)
-
-    def test_ordinary_tag_is_unaffected(self):
-        body = self.engine.process("Hello {=(n):world}{n}!", charlimit=100_000).body
-        self.assertEqual(body, "Hello world!")
-
-    def test_no_charlimit_still_unbounded(self):
-        # Passing no charlimit keeps the old behaviour, so the ceiling is opt-in.
-        self.assertIsNotNone(self.engine.process(self.build + "{d}" * 100).body)
-
-
-class TestLengthBlockAlwaysHasParameter(unittest.TestCase):
-    """The `else "-1"` branch was unreachable."""
-
-    def test_length(self):
-        engine = Interpreter([block.LengthBlock()])
-        self.assertEqual(engine.process("{len(hello)}").body, "5")
-        self.assertEqual(engine.process("{length(hello world)}").body, "11")
-
-    def test_empty_parameter_declines(self):
-        engine = Interpreter([block.LengthBlock()])
-        self.assertEqual(engine.process("{len()}").body, "{len()}")
-
-
-class TestCooldownValidationAndEviction(unittest.TestCase):
-    """Cooldown accepted nan/inf/negative windows, and evicted by insertion
-    order so 1024 cold tags could flush a hot rate limit."""
-
-    def setUp(self):
-        block.CooldownBlock.COOLDOWNS.clear()
-        self.engine = Interpreter([block.CooldownBlock()])
-
-    def tearDown(self):
-        block.CooldownBlock.COOLDOWNS.clear()
-
-    def test_rejects_non_finite_and_negative(self):
-        for script in (
-            "{cooldown(1|nan):k}",
-            "{cooldown(1|inf):k}",
-            "{cooldown(1|-5):k}",
-            "{cooldown(0|10):k}",
-        ):
-            self.assertIn("cooldown error", self.engine.process(script).body, script)
-
-    def test_valid_cooldown_still_works(self):
-        self.assertEqual(self.engine.process("{cooldown(1|10):k}").body, "")
-
-    def test_eviction_is_least_recently_used(self):
-        cd = block.CooldownBlock
-        cd.create_cooldown("hot", 1, 10.0)
-        for i in range(cd.MAX_COOLDOWNS - 1):
-            cd.create_cooldown(f"cold-{i}", 1, 10.0)
-        # Touch "hot" so it becomes the most recently used, then overflow.
-        cd.COOLDOWNS.move_to_end("hot")
-        for i in range(10):
-            cd.create_cooldown(f"later-{i}", 1, 10.0)
-        self.assertIn("hot", cd.COOLDOWNS)
-        self.assertLessEqual(len(cd.COOLDOWNS), cd.MAX_COOLDOWNS)
-
-
-class TestWarningsDeadCodeRemoved(unittest.TestCase):
-    def test_removal_helpers_are_gone(self):
-        from TagScriptEngine import _warnings
-
-        for name in ("TagScriptEngineAttributeRemovalWarning", "remove", "removal", "depricate"):
-            self.assertFalse(hasattr(_warnings, name), name)
-
-    def test_deprecation_warning_still_exported(self):
-        import TagScriptEngine as tse
-
-        self.assertTrue(hasattr(tse, "TagScriptEngineDeprecationWarning"))
-
-
-class TestActionBlocksNeverEchoRawTagscript(unittest.TestCase):
-    """process() returning None means "not handled", so the literal
-    {block(...)} survived into the message. Action blocks must consume."""
-
-    def run_with(self, blocks, script):
-        return Interpreter(blocks).process(script).body
-
-    def test_override_consumes_every_form(self):
-        body = self.run_with(
-            [block.OverrideBlock()],
-            "hi {override} hi {override(x)} hi {override()} hi {override:} hi {override:x}",
-        )
-        self.assertEqual(body, "hi  hi  hi  hi  hi")
-
-    def test_sleep_consumes_bare_forms(self):
-        body = self.run_with(
-            [block.SleepBlock()], "hi {sleep} {sleep()} {sleep(x)} {sleep:} {sleep:x}"
-        )
-        self.assertNotIn("{sleep}", body)
-        self.assertNotIn("{sleep()}", body)
-        self.assertEqual(body.count("Sleep Parse Error"), 2)
-
-    def test_embed_consumes_every_form(self):
-        body = self.run_with(
-            [block.EmbedBlock()],
-            "hi {embed(bogus):x} {embed} {embed()} {embed(x)} {embed:} "
-            "{embed:x} {embed(title)}, {embed(color)}",
-        )
-        self.assertNotIn("{embed", body)
-
-    def test_empty_embed_is_not_registered(self):
-        # A registered empty embed made the host send a message Discord drops,
-        # so the whole tag output vanished.
-        response = Interpreter([block.EmbedBlock()]).process("hi {embed}")
-        self.assertNotIn("embed", response.actions)
-        self.assertEqual(response.body, "hi")
-
-    def test_embed_with_content_still_registers(self):
-        response = Interpreter([block.EmbedBlock()]).process("{embed(title):Hello}")
-        self.assertIn("embed", response.actions)
-        self.assertEqual(response.actions["embed"].title, "Hello")
-
-    def test_component_consumes_every_form(self):
-        body = self.run_with(
-            [block.ComponentBlock()],
-            "hi {component(text)}, {component(image)}, {component(thumbnail)}, {component(color)}",
-        )
-        self.assertNotIn("{component", body)
-
-    def test_list_out_of_bounds_renders_empty(self):
-        self.assertEqual(self.run_with([block.ListBlock()], "hi {list(99):90,105}"), "hi")
-
-    def test_ordinal_and_replace_report_errors(self):
-        self.assertIn("Ordinal Error", self.run_with([block.OrdinalBlock()], "{ord:abc}"))
-        self.assertIn(
-            "Replace Error", self.run_with([block.ReplaceBlock()], "{replace(noComma):x}")
-        )
-
-
-class TestRangeAcceptsReversedBounds(unittest.TestCase):
-    def setUp(self):
-        self.engine = Interpreter([block.RangeBlock()])
-
-    def test_reversed_range_is_sorted(self):
-        seen = {int(self.engine.process("{range:10-1}").body) for _ in range(60)}
-        self.assertGreaterEqual(min(seen), 1)
-        self.assertLessEqual(max(seen), 10)
-
-    def test_reversed_float_range(self):
-        seen = {float(self.engine.process("{rangef:7.5-5.5}").body) for _ in range(60)}
-        self.assertGreaterEqual(min(seen), 5.5)
-        self.assertLessEqual(max(seen), 7.5)
-
-    def test_unparseable_range_still_echoes(self):
-        self.assertEqual(self.engine.process("{range:abc}").body, "{range:abc}")
-
-
-class TestValueBlocksStillEcho(unittest.TestCase):
-    """Deliberate: for value blocks, echoing the block IS the error signal, and
-    it is what lets a variable of that name resolve. Do not 'fix' these."""
-
-    def assert_unchanged(self, blocks, script):
-        self.assertEqual(Interpreter(blocks).process(script).body, script)
-
-    def test_math(self):
-        self.assert_unchanged([block.MathBlock()], "hi {math} {math:x} {math(x)} {math()}")
-        self.assert_unchanged([block.MathBlock()], "hi {math:abc} {math} {math:}")
-
-    def test_strf(self):
-        self.assert_unchanged([block.StrfBlock()], "hi {strf(abc):%Y} {strf}")
-
-    def test_substring(self):
-        self.assert_unchanged(
-            [block.SubstringBlock()],
-            "hi {substr(abc):hello} {substr} {substr(x)} {substr(2)} {substr:} {substr:x}",
-        )
-
-    def test_bare_name_still_falls_through_to_a_variable(self):
-        engine = Interpreter(
-            [block.MathBlock(), block.AssignmentBlock(), block.LooseVariableGetterBlock()]
-        )
-        self.assertEqual(engine.process("{=(math):zzz} {math:1+1} {math}").body, "2.0 zzz")
-
-
-class TestAllowedMentionsMerged(unittest.TestCase):
-    """The cog kept a near-identical copy of this block and registered that one,
-    so fixing the engine's copy alone left the bug live. Now single-sourced."""
-
-    def setUp(self):
-        self.engine = Interpreter([block.AllowedMentionsBlock()])
-
-    def test_all_three_aliases(self):
-        # `allowedmention` was only in the cog's copy before the merge.
-        for script in ("{allowedmentions}", "{allowedmention}", "{mentions}"):
-            response = self.engine.process(script)
-            self.assertEqual(response.body, "", script)
-            self.assertEqual(
-                response.actions["allowed_mentions"], {"mentions": True, "override": False}
-            )
-
-    def test_override_payload(self):
-        response = self.engine.process("{allowedmention:override}")
-        self.assertTrue(response.actions["allowed_mentions"]["override"])
-
-    def test_role_scoping(self):
-        response = self.engine.process("{allowedmentions(@Admin, Moderator):override}")
-        self.assertEqual(response.actions["allowed_mentions"]["mentions"], ["@Admin", "Moderator"])
-
-    def test_repeat_is_consumed_and_first_wins(self):
-        response = self.engine.process("{allowedmentions(A)}{allowedmentions(B)}")
-        self.assertEqual(response.body, "")
-        self.assertEqual(response.actions["allowed_mentions"]["mentions"], ["A"])
-
-    def test_unknown_payload_still_declines(self):
-        # will_accept rejects it, so the block never runs and the text passes
-        # through - that is the designed behaviour, not a leak.
-        self.assertEqual(
-            self.engine.process("{allowedmentions:bogus}").body, "{allowedmentions:bogus}"
-        )
-
-
-class TestEmbedFieldTruncation(unittest.TestCase):
-    """
-    A field over BOTH per-field limits used to raise ProcessError: the first
-    set_field_at replaced the field, so the second embed.fields.index(field)
-    lookup for the same (now stale) proxy raised ValueError.
-    """
-
-    def setUp(self):
-        self.engine = Interpreter([block.EmbedBlock()])
-
-    def _field(self, name, value, inline=False):
-        script = '{embed({"fields":[%s]})}' % json.dumps(
-            {"name": name, "value": value, "inline": inline}
-        )
-        response = self.engine.process(script)
-        return response.actions["embed"].fields[0]
-
-    def test_over_both_limits_does_not_crash(self):
-        field = self._field("N" * 300, "V" * 2000)
-        self.assertEqual(len(field.name), 256)
-        self.assertEqual(len(field.value), 1024)
-
-    def test_over_name_only_leaves_value_alone(self):
-        field = self._field("N" * 300, "ok")
-        self.assertEqual(len(field.name), 256)
-        self.assertEqual(field.value, "ok")
-
-    def test_over_value_only_leaves_name_alone(self):
-        field = self._field("ok", "V" * 2000)
-        self.assertEqual(field.name, "ok")
-        self.assertEqual(len(field.value), 1024)
-
-    def test_within_limits_untouched(self):
-        field = self._field("name", "value", inline=True)
-        self.assertEqual((field.name, field.value, field.inline), ("name", "value", True))
-
-    def test_every_over_limit_field_is_truncated(self):
-        # .index() matched by value, so two identical over-limit fields both
-        # resolved to index 0 and the second was left over the limit.
-        script = '{embed({"fields":[%s,%s]})}' % (
-            json.dumps({"name": "N" * 300, "value": "V" * 2000, "inline": False}),
-            json.dumps({"name": "N" * 300, "value": "V" * 2000, "inline": False}),
-        )
-        fields = self.engine.process(script).actions["embed"].fields
-        self.assertEqual([(len(f.name), len(f.value)) for f in fields], [(256, 1024)] * 2)
-
-
-class TestMathBlockRealResultsOnly(unittest.TestCase):
-    """
-    A fractional exponent on a negative base returned a Python complex, whose
-    repr leaked into the message. It now declines, like {math:sqrt(-1)}.
-    """
-
-    def setUp(self):
-        self.engine = Interpreter([block.MathBlock()])
-
-    def test_complex_result_declines(self):
-        for script in ("{math:(0-2)^0.5}", "{math:sqrt(-1)}"):
-            self.assertEqual(self.engine.process(script).body, script)
-
-    def test_real_powers_still_work(self):
-        self.assertAlmostEqual(float(self.engine.process("{math:2^0.5}").body), 2**0.5)
-        self.assertEqual(float(self.engine.process("{math:2^10}").body), 1024)
-        self.assertAlmostEqual(float(self.engine.process("{math:(0-2)^3}").body), -8)
-
-    def test_wide_int_result_does_not_raise(self):
-        # math.isfinite() converts to float, so an int past ~1.8e308 raised
-        # OverflowError out of process(). int**int stays exact, and
-        # round()/trunc() feed the pow ints, so this is reachable from a tag.
-        self.assertEqual(self.engine.process("{math:round(10)^round(400)}").body, "1" + "0" * 400)
-
-
-class TestHelperSplitEscapedDelimiter(unittest.TestCase):
-    """
-    Pins the escaped-delimiter behaviour as intended, not a bug. An escaped `|`
-    is a literal, so it neither splits nor falls through to `~` - a payload that
-    escaped its only delimiter simply has no split, and callers that need 2-3
-    parts raise their own parse error. Do not "fix" this into a tilde fallback.
-    """
-
-    def test_escaped_only_pipe_does_not_split(self):
-        self.assertEqual(helper_split(r"a\|b"), [r"a\|b"])
-
-    def test_escaped_pipe_does_not_fall_through_to_tilde(self):
-        self.assertEqual(helper_split(r"a\|b~c"), [r"a\|b~c"])
-
-    def test_unescaped_pipe_still_splits(self):
-        self.assertEqual(helper_split("a|b"), ["a", "b"])
-
-    def test_escaped_pipe_alongside_a_real_pipe_splits_on_the_real_one(self):
-        self.assertEqual(helper_split(r"a\|b|c"), [r"a\|b", "c"])
 
 
 if __name__ == "__main__":

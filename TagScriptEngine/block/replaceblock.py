@@ -5,6 +5,7 @@ from typing import Optional, Tuple, cast
 from ..interface import verb_required_block
 from ..interpreter import Context
 
+
 __all__: Tuple[str, ...] = ("ReplaceBlock", "PythonBlock")
 
 
@@ -41,7 +42,7 @@ class ReplaceBlock(verb_required_block(True, payload=True, parameter=True)):  # 
         try:
             before, after = cast(str, ctx.verb.parameter).split(",", 1)
         except ValueError:
-            return "Replace Error: parameter must be <original>,<new>"
+            return
 
         return cast(str, ctx.verb.payload).replace(before, after)
 

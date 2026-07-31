@@ -94,8 +94,7 @@ class OverrideBlock(Block):
 
         param = param.strip().lower()
         if param not in ("admin", "mod", "permissions"):
-            # Consume it - None would echo the raw block into the message.
-            return ""
+            return None
         overrides = ctx.response.actions.get(
             "overrides", {"admin": False, "mod": False, "permissions": False}
         )

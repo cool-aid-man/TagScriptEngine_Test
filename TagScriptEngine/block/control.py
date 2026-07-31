@@ -2,20 +2,25 @@ from __future__ import annotations
 
 from typing import Optional, Tuple, cast
 
-from ..interface import Block, verb_required_block
+from ..interface import verb_required_block, Block
 from ..interpreter import Context
 from . import helper_parse_if, helper_parse_list_if, helper_split
+
 
 __all__: Tuple[str, ...] = ("AnyBlock", "AllBlock", "IfBlock")
 
 
 def parse_into_output(payload: str, result: Optional[bool]) -> Optional[str]:
-    # Unparseable is not a match, so it takes the else branch - same as false.
+    # An expression that could not be parsed is not a match, so it takes the
+    # else branch - the same as an expression that simply evaluated false.
+    # Previously `{if}` leaked the raw tagscript here while `{all}`/`{any}`
+    # quietly treated it as false, because None is falsy inside all()/any().
     if result is None:
         result = False
     try:
-        # maxsplit=1: only the first `|` separates then/else, the rest belongs
-        # to else. Otherwise a payload with 2+ pipes matched neither arm.
+        # maxsplit=1 so only the first `|` separates then/else; everything after
+        # it belongs to the else branch. Without this a payload with two or more
+        # pipes matched neither arm and the whole raw payload was returned.
         output = helper_split(payload, False, maxsplit=1)
         if output is not None and len(output) == 2:
             if result:

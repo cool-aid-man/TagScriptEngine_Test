@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import math
 import time
-from collections import OrderedDict
-from typing import Any, List, Optional, Tuple, cast
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 from discord.ext.commands import Cooldown, CooldownMapping
 
@@ -51,16 +49,14 @@ class CooldownBlock(verb_required_block(True, payload=True, parameter=True)):  #
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("cooldown",)
-    COOLDOWNS: "OrderedDict[Any, CooldownMapping]" = OrderedDict()
+    COOLDOWNS: Dict[Any, CooldownMapping] = {}
     MAX_COOLDOWNS: int = 1024
 
     @classmethod
     def create_cooldown(cls, key: Any, rate: int, per: float) -> CooldownMapping:
-        # Evict least-recently-*used*, not oldest-inserted: with plain insertion
-        # order, invoking 1024 other tags would flush a hot cooldown and reset
-        # the rate limit it was meant to enforce.
+        # evict the oldest entry so hosts that key cooldowns by message don't grow unbounded
         while len(cls.COOLDOWNS) >= cls.MAX_COOLDOWNS:
-            cls.COOLDOWNS.popitem(last=False)
+            cls.COOLDOWNS.pop(next(iter(cls.COOLDOWNS)))
         cooldown = CooldownMapping.from_cooldown(rate, per, lambda x: x)
         cls.COOLDOWNS[key] = cooldown
         return cooldown
@@ -74,10 +70,6 @@ class CooldownBlock(verb_required_block(True, payload=True, parameter=True)):  #
         except (ValueError, TypeError):
             # fail closed: a malformed parameter must not silently disable the cooldown
             return "[cooldown error: invalid parameter, expected cooldown(rate|per)]"
-        # nan/inf survive float(), and a nan window makes every rate-limit
-        # comparison false - i.e. a cooldown that never triggers.
-        if rate < 1 or not math.isfinite(per) or per <= 0:
-            return "[cooldown error: rate must be >= 1 and per must be a positive number]"
 
         if split := helper_split(cast(str, verb.payload), False, maxsplit=1):
             key, message = split
@@ -90,7 +82,6 @@ class CooldownBlock(verb_required_block(True, payload=True, parameter=True)):  #
             cooldown_key = ctx.original_message
         try:
             cooldown = self.COOLDOWNS[cooldown_key]
-            self.COOLDOWNS.move_to_end(cooldown_key)  # mark as recently used
             base = cast(Cooldown, cooldown._cooldown)
             if (rate, per) != (base.rate, base.per):
                 cooldown = self.create_cooldown(cooldown_key, rate, per)

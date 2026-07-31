@@ -5,6 +5,7 @@ from typing import Optional, Tuple, cast
 from ..interface import Block
 from ..interpreter import Context
 
+
 __all__: Tuple[str, ...] = ("StrictVariableGetterBlock",)
 
 
