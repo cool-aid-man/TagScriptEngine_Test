@@ -14,9 +14,10 @@ def parse_into_output(payload: str, result: Optional[bool]) -> Optional[str]:
     if result is None:
         result = False
     try:
-        # maxsplit=1: only the first `|` separates then/else, the rest belongs
-        # to else. Otherwise a payload with 2+ pipes matched neither arm.
-        output = helper_split(payload, False, maxsplit=1)
+        # No maxsplit: a payload that is not exactly two parts is handed over
+        # whole on true and dropped on false. `{{if(x):embed(field):n|v|inline}}`
+        # needs that - splitting at the first `|` cuts the inner block apart.
+        output = helper_split(payload, False)
         if output is not None and len(output) == 2:
             if result:
                 return output[0]

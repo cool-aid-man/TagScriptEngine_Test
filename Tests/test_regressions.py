@@ -50,11 +50,11 @@ class TestCaseBlocks(unittest.TestCase):
         self.assertEqual(self.engine.process("{upper(none)}").body, "NONE")
         self.assertEqual(self.engine.process("{lower(NONE)}").body, "none")
 
-    def test_missing_parameter_declines(self):
-        # Was "" (block consumed itself). Now declines like {math}, so a
-        # same-named variable can be read - see TestCaseBlocksDeclineWithoutParameter.
-        self.assertEqual(self.engine.process("{upper}").body, "{upper}")
-        self.assertEqual(self.engine.process("{lower}").body, "{lower}")
+    def test_missing_parameter_is_consumed(self):
+        # See TestCaseBlocksConsumeWithoutParameter: declining here would leak
+        # the raw block whenever no same-named variable exists.
+        self.assertEqual(self.engine.process("{upper}").body, "")
+        self.assertEqual(self.engine.process("{lower}").body, "")
 
     def test_normal_usage(self):
         self.assertEqual(self.engine.process("{upper(abc)}").body, "ABC")
@@ -310,11 +310,11 @@ class TestControlUnparseableTakesElse(unittest.TestCase):
         self.assertEqual(self.engine.process("{if(1==1):yes|no}").body, "yes")
         self.assertEqual(self.engine.process("{if(1==2):yes|no}").body, "no")
 
-    def test_extra_pipes_belong_to_else(self):
-        # Previously a 3-part payload matched neither arm and the whole raw
-        # payload was returned.
-        self.assertEqual(self.engine.process("{if(1==1):then|else|c}").body, "then")
-        self.assertEqual(self.engine.process("{if(1==2):then|else|c}").body, "else|c")
+    def test_extra_pipes_pass_the_whole_payload(self):
+        # Not a two-arm payload, so it is not split: handed over whole on true,
+        # dropped on false. See TestConditionalEmbedFieldIdiom for why.
+        self.assertEqual(self.engine.process("{if(1==1):then|else|c}").body, "then|else|c")
+        self.assertEqual(self.engine.process("{if(1==2):then|else|c}").body, "")
 
     def test_multi_statement_parameter_unaffected(self):
         self.assertEqual(self.engine.process("{all(1==1|2==2):yes|no}").body, "yes")
@@ -329,9 +329,56 @@ class TestControlUnparseableTakesElse(unittest.TestCase):
         self.assertEqual(self.engine.process("{if({args}==1):yes|no}", seed).body, "no")
 
 
-class TestCaseBlocksDeclineWithoutParameter(unittest.TestCase):
-    """{upper}/{lower} returned "" and consumed themselves, so a same-named
-    variable could never be read - unlike {math}, which declines."""
+class TestConditionalEmbedFieldIdiom(unittest.TestCase):
+    """`{{if(cond):embed(field):name|value|inline}}` - a conditional embed field.
+
+    The payload has three pipe-separated parts on purpose, so {if} must hand it
+    over whole rather than treat the first `|` as its then/else separator. The
+    outer braces turn the result into a real block on true, and into `{}` on
+    false - which the blank variable `{=():}` renders as nothing.
+    """
+
+    SCRIPT = (
+        "{=():}"
+        "{{if({contains(|):{args(7+)}}==true):"
+        "embed(field): __**Requirement**__:|> `{args(2):|}`|true}}"
+    )
+
+    def setUp(self):
+        self.engine = Interpreter(
+            [
+                block.IfBlock(),
+                block.AssignmentBlock(),
+                block.PythonBlock(),
+                block.EmbedBlock(),
+                block.LooseVariableGetterBlock(),
+                block.StrictVariableGetterBlock(),
+            ]
+        )
+
+    def run_with(self, args):
+        return self.engine.process(self.SCRIPT, {"args": StringAdapter(args)})
+
+    def test_condition_false_renders_nothing(self):
+        response = self.run_with("")
+        self.assertEqual(response.body, "")
+        self.assertNotIn("embed", response.actions)
+
+    def test_condition_true_builds_the_field(self):
+        response = self.run_with("a b c d e f | da")
+        self.assertEqual(response.body, "")
+        embed = response.actions["embed"]
+        self.assertEqual(len(embed.fields), 1)
+        field = embed.fields[0]
+        self.assertEqual(field.name, " __**Requirement**__:")
+        self.assertEqual(field.value, "> ` da`")
+        self.assertIs(field.inline, True)
+
+
+class TestCaseBlocksConsumeWithoutParameter(unittest.TestCase):
+    """{upper}/{lower} briefly declined a bare block so a same-named variable
+    could win. That leaked the raw `{upper}` whenever no such variable existed,
+    which is the common case - consuming it is the lesser evil."""
 
     def setUp(self):
         self.engine = Interpreter(
@@ -344,19 +391,22 @@ class TestCaseBlocksDeclineWithoutParameter(unittest.TestCase):
             ]
         )
 
-    def test_upper_matches_math(self):
-        self.assertEqual(self.engine.process("{=(upper):zzz} {upper(hi)} {upper}").body, "HI zzz")
-        self.assertEqual(self.engine.process("{=(math):zzz} {math:1+1} {math}").body, "2.0 zzz")
+    def test_bare_block_never_leaks(self):
+        self.assertEqual(self.engine.process("{upper}").body, "")
+        self.assertEqual(self.engine.process("{lower}").body, "")
 
-    def test_lower_matches_math(self):
-        self.assertEqual(self.engine.process("{=(lower):zzz} {lower(HI)} {lower}").body, "hi zzz")
+    def test_bare_block_wins_over_a_same_named_variable(self):
+        self.assertEqual(self.engine.process("{=(upper):zzz} {upper(hi)} {upper}").body, "HI")
+        self.assertEqual(self.engine.process("{=(lower):zzz} {lower(HI)} {lower}").body, "hi")
+
+    def test_math_still_declines(self):
+        # {math} takes a payload, not a parameter, so a bare {math} is a form the
+        # block genuinely cannot handle and the variable is still reachable.
+        self.assertEqual(self.engine.process("{=(math):zzz} {math:1+1} {math}").body, "2.0 zzz")
 
     def test_normal_use_unaffected(self):
         self.assertEqual(self.engine.process("{upper(hi)}").body, "HI")
         self.assertEqual(self.engine.process("{lower(HI)}").body, "hi")
-
-    def test_bare_block_with_no_variable_declines(self):
-        self.assertEqual(self.engine.process("{upper}").body, "{upper}")
 
 
 class TestRepeatActionBlocksAreConsumed(unittest.TestCase):

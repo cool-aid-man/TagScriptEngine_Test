@@ -32,10 +32,11 @@ class UpperBlock(Block):
     ACCEPTED_NAMES: Tuple[str, ...] = ("upper", "uppercase")
 
     def process(self, ctx: Context) -> Optional[str]:
-        # Decline instead of consuming, so `{upper}` falls through to a variable
-        # of that name like `{math}` does.
+        # Consume a bare `{upper}` rather than declining it: declining leaks the
+        # raw block into the message, and the only thing it buys is letting a
+        # variable of the same name win - a name the assign docs say not to use.
         if ctx.verb.parameter is None:
-            return None
+            return ""
         return ctx.verb.parameter.upper()
 
 
@@ -65,5 +66,5 @@ class LowerBlock(Block):
     def process(self, ctx: Context) -> Optional[str]:
         # See UpperBlock.
         if ctx.verb.parameter is None:
-            return None
+            return ""
         return ctx.verb.parameter.lower()
