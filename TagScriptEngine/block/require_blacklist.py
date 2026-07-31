@@ -37,10 +37,7 @@ class RequireBlock(verb_required_block(True, parameter=True)):  # type: ignore
     def process(self, ctx: Context) -> Optional[str]:
         actions = ctx.response.actions.get("requires")
         if actions:
-            # Only the first one counts, but still consume the block - returning
-            # None means "not handled", which leaks the raw `{require(...)}`
-            # text straight into the tag's output.
-            return ""
+            return None
         ctx.response.actions["requires"] = {
             "items": [i.strip() for i in cast(str, ctx.verb.parameter).split(",")],
             "response": ctx.verb.payload,
@@ -74,8 +71,7 @@ class BlacklistBlock(verb_required_block(True, parameter=True)):  # type: ignore
     def process(self, ctx: Context) -> Optional[str]:
         actions = ctx.response.actions.get("blacklist")
         if actions:
-            # See RequireBlock: consume the repeat rather than leaking it.
-            return ""
+            return None
         ctx.response.actions["blacklist"] = {
             "items": [i.strip() for i in cast(str, ctx.verb.parameter).split(",")],
             "response": ctx.verb.payload,

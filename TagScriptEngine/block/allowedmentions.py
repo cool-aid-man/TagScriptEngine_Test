@@ -46,8 +46,7 @@ class AllowedMentionsBlock(Block):
             "allowed_mentions", None
         )
         if actions:
-            # Consume the repeat instead of leaking the raw block text.
-            return ""
+            return None
         if not (param := ctx.verb.parameter):
             ctx.response.actions["allowed_mentions"] = {
                 "mentions": True,
