@@ -1,11 +1,29 @@
 from __future__ import annotations
 
-from typing import Optional, Tuple
+from typing import Optional, Protocol, Tuple
 
 __all__: Tuple[str, ...] = ("Verb",)
 
 
-class Verb:
+class _Verb(Protocol):
+    def __init__(
+        self, verb_string: Optional[str] = None, *, limit: int = 2000, dot_parameter: bool = False
+    ) -> None: ...
+
+    def __parse(self, verb_string: str, limit: int) -> None: ...
+
+    def _parse_paranthesis_parameter(self, i: int, v: str) -> bool: ...
+
+    def _parse_dot_parameter(self, i: int, v: str) -> bool: ...
+
+    def set_payload(self) -> None: ...
+
+    def open_parameter(self, i: int) -> None: ...
+
+    def close_parameter(self, i: int, at_colon: bool = False) -> bool: ...
+
+
+class Verb(_Verb):
     """
     Represents the passed TagScript block.
 
@@ -56,13 +74,6 @@ class Verb:
         self.parameter: Optional[str] = None
         self.payload: Optional[str] = None
         self.dot_parameter = dot_parameter
-        # Initialised here too so a blank Verb() is safe to touch; __parse
-        # overwrites them when there is something to parse.
-        self.parsed_string: str = ""
-        self.parsed_length: int = 0
-        self.dec_depth: int = 0
-        self.dec_start: Optional[int] = None
-        self.skip_next: bool = False
         if verb_string is None:
             return
         self.__parse(verb_string, limit)
@@ -118,9 +129,7 @@ class Verb:
         return False
 
     def _parse_dot_parameter(self, i: int, v: str) -> bool:
-        # Only the first dot opens: treating every dot as a new level means
-        # `{user.name.thing}` never closes and the parameter is lost.
-        if v == "." and not self.dec_depth:
+        if v == ".":
             self.open_parameter(i)
         elif v == ":" and self.dec_depth:
             # the colon both closes the parameter and starts the payload

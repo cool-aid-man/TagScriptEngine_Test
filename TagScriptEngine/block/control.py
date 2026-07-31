@@ -2,22 +2,18 @@ from __future__ import annotations
 
 from typing import Optional, Tuple, cast
 
-from ..interface import Block, verb_required_block
+from ..interface import verb_required_block, Block
 from ..interpreter import Context
 from . import helper_parse_if, helper_parse_list_if, helper_split
+
 
 __all__: Tuple[str, ...] = ("AnyBlock", "AllBlock", "IfBlock")
 
 
 def parse_into_output(payload: str, result: Optional[bool]) -> Optional[str]:
-    # Unparseable is not a match, so it takes the else branch - same as false.
     if result is None:
-        result = False
+        return
     try:
-        # No maxsplit: only an exactly-2-part payload is a then/else pair. Any
-        # other count is the whole payload on true and nothing on false, which is
-        # what lets `{{if(x):embed(field):name|value|inline}}` pass its own pipes
-        # through to the block the outer braces build.
         output = helper_split(payload, False)
         if output is not None and len(output) == 2:
             if result:

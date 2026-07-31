@@ -2,249 +2,104 @@ from __future__ import annotations
 
 from typing import Final, NamedTuple, Tuple
 
-from ._warnings import (
-    TagScriptEngineDeprecationWarning as TagScriptEngineDeprecationWarning,
-)
-from .adapter import (
-    AttributeAdapter as AttributeAdapter,
-)
-from .adapter import (
-    ChannelAdapter as ChannelAdapter,
-)
-from .adapter import (
-    DiscordAttributeAdapter as DiscordAttributeAdapter,
-)
-from .adapter import (
-    DiscordObjectAdapter as DiscordObjectAdapter,
-)
-from .adapter import (
-    DMChannelAdapter as DMChannelAdapter,
-)
-from .adapter import (
-    FunctionAdapter as FunctionAdapter,
-)
-from .adapter import (
-    GuildAdapter as GuildAdapter,
-)
-from .adapter import (
-    IntAdapter as IntAdapter,
-)
-from .adapter import (
-    MemberAdapter as MemberAdapter,
-)
-from .adapter import (
-    RedBotAdapter as RedBotAdapter,
-)
-from .adapter import (
-    RedCommandAdapter as RedCommandAdapter,
-)
-from .adapter import (
-    RoleAdapter as RoleAdapter,
-)
 from .adapter import (
     SafeObjectAdapter as SafeObjectAdapter,
-)
-from .adapter import (
     StringAdapter as StringAdapter,
-)
-from .adapter import (
+    IntAdapter as IntAdapter,
+    FunctionAdapter as FunctionAdapter,
+    DiscordAttributeAdapter as DiscordAttributeAdapter,
     UserAdapter as UserAdapter,
-)
-from .block import (
-    AllBlock as AllBlock,
-)
-from .block import (
-    AllowedMentionsBlock as AllowedMentionsBlock,
-)
-from .block import (
-    AnyBlock as AnyBlock,
-)
-from .block import (
-    AssignmentBlock as AssignmentBlock,
-)
-from .block import (
-    BlacklistBlock as BlacklistBlock,
-)
-from .block import (
-    BreakBlock as BreakBlock,
-)
-from .block import (
-    CommandBlock as CommandBlock,
-)
-from .block import (
-    ComponentBlock as ComponentBlock,
-)
-from .block import (
-    CooldownBlock as CooldownBlock,
-)
-from .block import (
-    CountBlock as CountBlock,
-)
-from .block import (
-    CycleBlock as CycleBlock,
-)
-from .block import (
-    EmbedBlock as EmbedBlock,
-)
-from .block import (
-    FiftyFiftyBlock as FiftyFiftyBlock,
-)
-from .block import (
-    IfBlock as IfBlock,
-)
-from .block import (
-    JoinBlock as JoinBlock,
-)
-from .block import (
-    LengthBlock as LengthBlock,
-)
-from .block import (
-    ListBlock as ListBlock,
-)
-from .block import (
-    LooseVariableGetterBlock as LooseVariableGetterBlock,
-)
-from .block import (
-    LowerBlock as LowerBlock,
-)
-from .block import (
-    MathBlock as MathBlock,
-)
-from .block import (
-    OrdinalBlock as OrdinalBlock,
-)
-from .block import (
-    OverrideBlock as OverrideBlock,
-)
-from .block import (
-    PythonBlock as PythonBlock,
-)
-from .block import (
-    RandomBlock as RandomBlock,
-)
-from .block import (
-    RangeBlock as RangeBlock,
-)
-from .block import (
-    RedirectBlock as RedirectBlock,
-)
-from .block import (
-    ReplaceBlock as ReplaceBlock,
-)
-from .block import (
-    RequireBlock as RequireBlock,
-)
-from .block import (
-    SequentialGather as SequentialGather,
-)
-from .block import (
-    ShortCutRedirectBlock as ShortCutRedirectBlock,
-)
-from .block import (
-    SleepBlock as SleepBlock,
-)
-from .block import (
-    StopBlock as StopBlock,
-)
-from .block import (
-    StrfBlock as StrfBlock,
-)
-from .block import (
-    StrictVariableGetterBlock as StrictVariableGetterBlock,
-)
-from .block import (
-    SubstringBlock as SubstringBlock,
-)
-from .block import (
-    UpperBlock as UpperBlock,
-)
-from .block import (
-    URLEncodeBlock as URLEncodeBlock,
-)
-from .block import (
-    build_components_v2_view as build_components_v2_view,
-)
-from .block import (
-    helper_parse_if as helper_parse_if,
-)
-from .block import (
-    helper_parse_list_if as helper_parse_list_if,
-)
-from .block import (
-    helper_split as helper_split,
+    MemberAdapter as MemberAdapter,
+    DMChannelAdapter as DMChannelAdapter,
+    ChannelAdapter as ChannelAdapter,
+    GuildAdapter as GuildAdapter,
+    RoleAdapter as RoleAdapter,
+    AttributeAdapter as AttributeAdapter,
+    DiscordObjectAdapter as DiscordObjectAdapter,
+    RedCommandAdapter as RedCommandAdapter,
+    RedBotAdapter as RedBotAdapter,
 )
 from .block import (
     implicit_bool as implicit_bool,
-)
-from .exceptions import (
-    BadColourArgument as BadColourArgument,
-)
-from .exceptions import (
-    ComponentParseError as ComponentParseError,
-)
-from .exceptions import (
-    CooldownExceeded as CooldownExceeded,
-)
-from .exceptions import (
-    EmbedParseError as EmbedParseError,
-)
-from .exceptions import (
-    ProcessError as ProcessError,
-)
-from .exceptions import (
-    StopError as StopError,
-)
-from .exceptions import (
-    TagScriptError as TagScriptError,
-)
-from .exceptions import (
-    WorkloadExceededError as WorkloadExceededError,
+    helper_parse_if as helper_parse_if,
+    helper_parse_list_if as helper_parse_list_if,
+    helper_split as helper_split,
+    AllowedMentionsBlock as AllowedMentionsBlock,
+    AllBlock as AllBlock,
+    AnyBlock as AnyBlock,
+    AssignmentBlock as AssignmentBlock,
+    BlacklistBlock as BlacklistBlock,
+    BreakBlock as BreakBlock,
+    SequentialGather as SequentialGather,
+    CommandBlock as CommandBlock,
+    ComponentBlock as ComponentBlock,
+    build_components_v2_view as build_components_v2_view,
+    EmbedBlock as EmbedBlock,
+    FiftyFiftyBlock as FiftyFiftyBlock,
+    IfBlock as IfBlock,
+    LooseVariableGetterBlock as LooseVariableGetterBlock,
+    MathBlock as MathBlock,
+    OverrideBlock as OverrideBlock,
+    PythonBlock as PythonBlock,
+    RandomBlock as RandomBlock,
+    RangeBlock as RangeBlock,
+    RedirectBlock as RedirectBlock,
+    ReplaceBlock as ReplaceBlock,
+    RequireBlock as RequireBlock,
+    ShortCutRedirectBlock as ShortCutRedirectBlock,
+    SleepBlock as SleepBlock,
+    StopBlock as StopBlock,
+    StrfBlock as StrfBlock,
+    StrictVariableGetterBlock as StrictVariableGetterBlock,
+    SubstringBlock as SubstringBlock,
+    URLEncodeBlock as URLEncodeBlock,
+    UpperBlock as UpperBlock,
+    LowerBlock as LowerBlock,
+    CountBlock as CountBlock,
+    LengthBlock as LengthBlock,
+    CooldownBlock as CooldownBlock,
+    JoinBlock as JoinBlock,
+    ListBlock as ListBlock,
+    CycleBlock as CycleBlock,
+    OrdinalBlock as OrdinalBlock,
+
 )
 from .interface import (
     Adapter as Adapter,
-)
-from .interface import (
-    Block as Block,
-)
-from .interface import (
     SimpleAdapter as SimpleAdapter,
-)
-from .interface import (
+    Block as Block,
     verb_required_block as verb_required_block,
 )
-from .interpreter import (
-    AsyncInterpreter as AsyncInterpreter,
+from ._warnings import (
+    TagScriptEngineDeprecationWarning as TagScriptEngineDeprecationWarning,
 )
-from .interpreter import (
-    Context as Context,
+from .exceptions import (
+    TagScriptError as TagScriptError,
+    WorkloadExceededError as WorkloadExceededError,
+    ProcessError as ProcessError,
+    EmbedParseError as EmbedParseError,
+    BadColourArgument as BadColourArgument,
+    ComponentParseError as ComponentParseError,
+    StopError as StopError,
+    CooldownExceeded as CooldownExceeded,
 )
 from .interpreter import (
     Interpreter as Interpreter,
-)
-from .interpreter import (
-    Node as Node,
-)
-from .interpreter import (
+    AsyncInterpreter as AsyncInterpreter,
+    Context as Context,
     Response as Response,
-)
-from .interpreter import (
+    Node as Node,
     build_node_tree as build_node_tree,
 )
 from .utils import (
-    escape_content as escape_content,
-)
-from .utils import (
-    maybe_await as maybe_await,
-)
-from .utils import (
     truncate as truncate,
-)
-from .utils import (
-    unescape_content as unescape_content,
+    escape_content as escape_content,
+    maybe_await as maybe_await,
 )
 from .verb import (
     Verb as Verb,
 )
+
 
 __all__: Tuple[str, ...] = (
     "implicit_bool",
@@ -289,6 +144,7 @@ __all__: Tuple[str, ...] = (
     "ListBlock",
     "CycleBlock",
     "OrdinalBlock",
+
     "SafeObjectAdapter",
     "StringAdapter",
     "IntAdapter",
@@ -325,7 +181,6 @@ __all__: Tuple[str, ...] = (
     "build_node_tree",
     "truncate",
     "escape_content",
-    "unescape_content",
     "maybe_await",
     "Verb",
     "__version__",

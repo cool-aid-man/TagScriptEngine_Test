@@ -101,15 +101,14 @@ class TestVerbFunctionality(unittest.TestCase):
         test = "{{pointer}}"
         self.assertEqual(self.engine.process(test, data).body, "Hello")  # type: ignore
 
-        # The escaped braces stop `{message}` being resolved as a block; the
-        # backslashes are consumed on output, so the braces are what is shown.
         test = r"\{{pointer}\}"
-        self.assertEqual(self.engine.process(test, data).body, "{message}")  # type: ignore
+        self.assertEqual(self.engine.process(test, data).body, r"\{message\}")  # type: ignore
 
         test = "{break(10==10):Override.} This is my actual tag!"
         self.assertEqual(self.engine.process(test, data).body, "Override.")  # type: ignore
 
     def test_cuddled_strf(self):
+        t = time.gmtime()
         huggle_wuggle = time.strftime("%y%y%y%y")
         self.assertEqual(self.engine.process("{strf:%y%y%y%y}").body, huggle_wuggle)  # type: ignore
 

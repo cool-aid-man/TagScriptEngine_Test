@@ -5,7 +5,8 @@ from typing import Optional, Tuple, cast
 from ..interface import verb_required_block
 from ..interpreter import Context
 
-__all__: Tuple[str, ...] = ("OrdinalBlock",)
+
+__all__: Tuple[str, ...] = ("OrdBlock",)
 
 
 def _ordinal(n: int) -> str:
@@ -54,9 +55,8 @@ class OrdinalBlock(verb_required_block(True, payload=True)):  # type: ignore
     ACCEPTED_NAMES: Tuple[str, ...] = ("ordinal", "ord")
 
     def process(self, ctx: Context) -> Optional[str]:
-        raw = cast(str, ctx.verb.payload).strip()
         try:
-            number = int(raw)
+            number = int(cast(str, ctx.verb.payload).strip())
         except (ValueError, TypeError):
-            return f'Ordinal Error: "{raw}" is not a number'
+            return None
         return _ordinal(number)

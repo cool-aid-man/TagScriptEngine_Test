@@ -3,8 +3,7 @@ from __future__ import annotations
 import logging
 from inspect import isawaitable
 from itertools import islice
-from typing import Any, Dict, List, Optional, Tuple, cast
-
+from typing import Any, Dict, List, Optional, Protocol, Tuple, cast
 from typing_extensions import TypeAlias
 
 from .exceptions import (
@@ -14,7 +13,7 @@ from .exceptions import (
     WorkloadExceededError,
 )
 from .interface import Adapter, Block
-from .utils import maybe_await, unescape_content
+from .utils import maybe_await
 from .verb import Verb
 
 __all__: Tuple[str, ...] = (
@@ -32,7 +31,15 @@ AdapterDict: TypeAlias = Dict[str, Adapter]
 AnyDict: TypeAlias = Dict[str, Any]
 
 
-class Node:
+class _Node(Protocol):
+    def __init__(self, coordinates: Tuple[int, int], verb: Optional[Verb] = None) -> None: ...
+
+    def __str__(self) -> str: ...
+
+    def __repr__(self) -> str: ...
+
+
+class Node(_Node):
     """
     A low-level object representing a bracketed block.
 
@@ -85,7 +92,18 @@ def build_node_tree(message: str) -> List[Node]:
     return nodes
 
 
-class Response:
+class _Response(Protocol):
+    def __init__(
+        self,
+        *,
+        variables: Optional[AdapterDict] = None,
+        extra_kwargs: Optional[AnyDict] = None,
+    ) -> None: ...
+
+    def __repr__(self) -> str: ...
+
+
+class Response(_Response):
     """
     An object containing information on a completed TagScript process.
 
@@ -120,7 +138,13 @@ class Response:
         )
 
 
-class Context:
+class _Context(Protocol):
+    def __init__(self, verb: Verb, res: Response, interpreter: Interpreter, og: str) -> None: ...
+
+    def __repr__(self) -> str: ...
+
+
+class Context(_Context):
     """
     An object containing data on the TagScript block processed by the interpreter.
     This class is passed to adapters and blocks during processing.
@@ -147,7 +171,63 @@ class Context:
         return f"<Context verb={self.verb!r}>"
 
 
-class Interpreter:
+class _Interpreter(Protocol):
+    def __init__(self, blocks: List[Block]) -> None: ...
+
+    def __repr__(self) -> str: ...
+
+    def _get_context(
+        self,
+        node: Node,
+        final: str,
+        *,
+        response: Response,
+        original_message: str,
+        verb_limit: int,
+        dot_parameter: bool,
+    ) -> Context: ...
+
+    def _get_acceptors(self, ctx: Context) -> List[Block]: ...
+
+    def _process_blocks(self, ctx: Context, node: Node) -> Optional[str]: ...
+
+    @staticmethod
+    def _check_workload(charlimit: int, total_work: int, output: str) -> Optional[int]: ...
+
+    @staticmethod
+    def _text_deform(start: int, end: int, final: str, output: str) -> Tuple[str, int]: ...
+
+    @staticmethod
+    def _translate_nodes(
+        node_ordered_list: List[Node], index: int, start: int, differential: int
+    ) -> None: ...
+
+    def _solve(
+        self,
+        message: str,
+        node_ordered_list: List[Node],
+        response: Response,
+        *,
+        charlimit: int,
+        verb_limit: int = 6000,
+        dot_parameter: bool,
+    ) -> str: ...
+
+    @staticmethod
+    def _return_response(response: Response, output: str) -> Response: ...
+
+    def process(
+        self,
+        message: str,
+        seed_variables: Optional[AdapterDict] = None,
+        *,
+        charlimit: Optional[int] = None,
+        dot_parameter: bool = False,
+        **kwargs: Any,
+    ) -> Response: ...
+
+
+class Interpreter(_Interpreter):
     """
     The TagScript interpreter.
 
@@ -281,14 +361,11 @@ class Interpreter:
 
     @staticmethod
     def _return_response(response: Response, output: str) -> Response:
-        # Last stop. Escapes exist so the parser cannot mistake user text for
-        # syntax; parsing is over, so the marks come off before anyone reads this
-        # as a message. Shared by both interpreters.
         if response.body is None:
-            response.body = cast(str, unescape_content(output)).strip()
+            response.body = output.strip()
         else:
             # Dont override an overridden response.
-            response.body = cast(str, unescape_content(response.body)).strip()
+            response.body = response.body.strip()
         return response
 
     def process(

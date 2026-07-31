@@ -1,16 +1,15 @@
 from __future__ import annotations
 
-import builtins
 import re
 from inspect import isawaitable
 from typing import Any, Awaitable, Callable, Optional, Tuple, TypeVar, Union
 
-__all__: Tuple[str, ...] = ("truncate", "escape_content", "unescape_content", "maybe_await")
+
+__all__: Tuple[str, ...] = ("truncate", "escape_content", "maybe_await")
 
 T = TypeVar("T")
 
 pattern: re.Pattern[str] = re.compile(r"(?<!\\)([{():|}])")
-unescape_pattern: re.Pattern[str] = re.compile(r"\\([{():|}])")
 
 
 def _sub_match(match: re.Match) -> str:
@@ -37,8 +36,7 @@ def truncate(text: str, *, max: int = 2000, var: str = "...") -> str:
     """
     if len(text) <= max:
         return text
-    # Reserve room for `var` itself; hardcoding 3 only suits the default "...".
-    truncated: str = text[: builtins.max(0, max - len(var))]
+    truncated: str = text[: max - 3]
     return truncated + var
 
 
@@ -54,25 +52,6 @@ def escape_content(string: Optional[str]) -> Optional[str]:
     if string is None:
         return None
     return pattern.sub(_sub_match, string)
-
-
-def unescape_content(string: Optional[str]) -> Optional[str]:
-    """
-    Undo :func:`escape_content`.
-
-    The escape marks a character so the *parser* ignores it. Once parsing is done
-    the mark has served its purpose, so any block about to use text as a value -
-    comparing it, matching it, measuring it - must strip the marks first, or a
-    ``|`` the user actually typed can never equal the ``|`` it is compared to.
-
-    Returns
-    -------
-    Optional[str]
-        The unescaped content, or ``None`` if ``None`` was passed.
-    """
-    if string is None:
-        return None
-    return unescape_pattern.sub(r"\1", string)
 
 
 async def maybe_await(

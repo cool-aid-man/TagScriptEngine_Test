@@ -1,5 +1,5 @@
-import unittest
 from typing import List
+import unittest
 
 import TagScriptEngine as tse
 from TagScriptEngine import Interpreter, adapter, block

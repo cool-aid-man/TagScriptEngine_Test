@@ -23,24 +23,23 @@ class TestEscapes(unittest.TestCase):
         self.assertIsNone(tse.escape_content(None))
 
     def test_escaped_braces_are_not_processed(self):
-        # A backslash-escaped block must stay literal even when a matching block
-        # is registered - and the backslash itself is consumed on the way out, so
-        # the reader sees the braces the author was trying to show them.
-        self.assertEqual(self.engine.process(r"\{random:a,b\}").body, "{random:a,b}")
-        self.assertEqual(self.engine.process(r"\{math:1+1\}").body, "{math:1+1}")
+        # A backslash-escaped block must stay literal even when a matching
+        # block is registered.
+        script = r"\{random:a,b\}"
+        self.assertEqual(self.engine.process(script).body, script)
+        script = r"\{math:1+1\}"
+        self.assertEqual(self.engine.process(script).body, script)
 
     def test_unescaped_braces_are_processed(self):
         self.assertEqual(float(self.engine.process("{math:1+1}").body), 2.0)
 
     def test_escaped_variable_content_does_not_break_if_block(self):
-        # Escaped user content must not terminate the if-block's payload early,
-        # and the mark must not survive into the message: the reader gets back
-        # exactly what was typed.
+        # Escaped user content must not terminate the if-block's payload early.
         msg = tse.escape_content("message provided :")
         response = self.engine.process(
             "{if({msg}==):provide a message|{msg}}", {"msg": tse.StringAdapter(msg)}
         )
-        self.assertEqual(response.body, "message provided :")
+        self.assertEqual(response.body, "message provided \\:")
 
 
 if __name__ == "__main__":

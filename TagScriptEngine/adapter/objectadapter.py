@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from inspect import ismethod
 from typing import Tuple
+from inspect import ismethod
 
 from ..interface import Adapter
 from ..verb import Verb
+
 
 __all__: Tuple[str, ...] = ("SafeObjectAdapter",)
 

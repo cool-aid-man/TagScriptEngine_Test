@@ -4,30 +4,14 @@ from typing import Tuple
 
 from .discordadapters import (
     AttributeAdapter as AttributeAdapter,
-)
-from .discordadapters import (
-    ChannelAdapter as ChannelAdapter,
-)
-from .discordadapters import (
     DiscordAttributeAdapter as DiscordAttributeAdapter,
-)
-from .discordadapters import (
-    DiscordObjectAdapter as DiscordObjectAdapter,
-)
-from .discordadapters import (
-    DMChannelAdapter as DMChannelAdapter,
-)
-from .discordadapters import (
-    GuildAdapter as GuildAdapter,
-)
-from .discordadapters import (
-    MemberAdapter as MemberAdapter,
-)
-from .discordadapters import (
-    RoleAdapter as RoleAdapter,
-)
-from .discordadapters import (
     UserAdapter as UserAdapter,
+    MemberAdapter as MemberAdapter,
+    DMChannelAdapter as DMChannelAdapter,
+    ChannelAdapter as ChannelAdapter,
+    GuildAdapter as GuildAdapter,
+    RoleAdapter as RoleAdapter,
+    DiscordObjectAdapter as DiscordObjectAdapter,
 )
 from .functionadapter import (
     FunctionAdapter as FunctionAdapter,
@@ -39,14 +23,13 @@ from .objectadapter import (
     SafeObjectAdapter as SafeObjectAdapter,
 )
 from .redbotadapters import (
-    RedBotAdapter as RedBotAdapter,
-)
-from .redbotadapters import (
     RedCommandAdapter as RedCommandAdapter,
+    RedBotAdapter as RedBotAdapter,
 )
 from .stringadapter import (
     StringAdapter as StringAdapter,
 )
+
 
 __all__: Tuple[str, ...] = (
     "SafeObjectAdapter",

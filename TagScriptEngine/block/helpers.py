@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import re
-from typing import Dict, List, Optional, Tuple, cast
+from typing import Dict, List, Optional, Tuple
 
-from ..utils import unescape_content
 
 __all__: Tuple[str, ...] = (
     "implicit_bool",
@@ -87,10 +86,6 @@ def helper_parse_if(string: str) -> Optional[bool]:
     value = implicit_bool(string)
     if value is not None:
         return value
-    # Both sides are compared as values, so the parser's escape marks have to go
-    # first - otherwise `{if({args}==a|b)}` can never be true for the invoker who
-    # typed `a|b`, because their side arrives as `a\|b`.
-    string = cast(str, unescape_content(string))
     try:
         if "!=" in string:
             spl = string.split("!=", 1)
