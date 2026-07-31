@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 from typing import Dict, List, Optional, Tuple
 
-
 __all__: Tuple[str, ...] = (
     "implicit_bool",
     "helper_parse_if",

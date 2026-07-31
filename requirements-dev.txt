@@ -1,0 +1,6 @@
+-r requirements.txt
+
+# Lint + format. Ruff replaces black, isort and autoflake in one tool.
+# Pinned: an unpinned ruff makes a new release break CI on an unrelated PR.
+# Bump here, in .pre-commit-config.yaml and in the CI lint job together.
+ruff==0.16.0

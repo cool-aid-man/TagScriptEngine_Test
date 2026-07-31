@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..interface import Block
 from ..interpreter import Context
-
 
 __all__: Tuple[str, ...] = ("SleepBlock",)
 
@@ -31,7 +31,7 @@ class SleepBlock(Block):
           sleep with no command after it just idles.
         - The tag's **response** (text, embed, or components) is posted as a single
           message, either before or after all of the commands.
-        - The **combined duration** of every sleep in one tag is capped at 
+        - The **combined duration** of every sleep in one tag is capped at
           ``10 seconds``, and each sleep counts toward that budget.
 
     .. note::
@@ -39,8 +39,8 @@ class SleepBlock(Block):
           can use the ``[p]tagset responsefirst`` command to toggle: whether the
           tag's **response** (text, embed, or components) lands **before** or
           **after** (the default) its **commands** (``{command}``/``{c}``).
-        - For `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog, 
-          ``{command}``/``{c}`` blocks **always** run one after another 
+        - For `Tags <https://github.com/cool-aid-man/cool-cogs>`_ cog,
+          ``{command}``/``{c}`` blocks **always** run one after another
           (**sequentially**) in the order they appear in the tagscript.
 
     **Usage:** ``{sleep(<seconds>)}``
@@ -81,13 +81,18 @@ class SleepBlock(Block):
     def process(self, ctx: Context) -> Optional[str]:
         raw = ctx.verb.parameter or ctx.verb.payload
         if not raw:
-            return None
+            # Consume it - None would echo the raw block into the message.
+            return ""
 
         raw = raw.strip()
         try:
             seconds = float(raw)
         except ValueError:
             return f"Sleep Parse Error: `{raw}` is not a number."
+        # nan/inf survive float(); nan poisons the budget check below, since
+        # every comparison against it is False.
+        if not math.isfinite(seconds):
+            return f"Sleep Parse Error: `{raw}` is not a finite number."
         if seconds <= 0:
             return f"Sleep Parse Error: `{raw}` must be greater than 0."
 
