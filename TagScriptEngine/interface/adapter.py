@@ -53,7 +53,7 @@ class Adapter(_Adapter):
 
 
 class SimpleAdapter(Adapter, Generic[_T]):
-    __slots__: Tuple[str, ...] = ("object", "attributes", "_methods")
+    __slots__: Tuple[str, ...] = ("object", "_attributes", "_methods")
 
     def __init__(self, *, base: _T) -> None:
         self.object: _T = base

@@ -25,6 +25,10 @@ from .command import (
     OverrideBlock as OverrideBlock,
     SequentialGather as SequentialGather,
 )
+from .component import (
+    ComponentBlock as ComponentBlock,
+    build_components_v2_view as build_components_v2_view,
+)
 from .control import (
     AllBlock as AllBlock,
     AnyBlock as AnyBlock,
@@ -64,6 +68,9 @@ from .require_blacklist import (
 )
 from .shortcutredirect import (
     ShortCutRedirectBlock as ShortCutRedirectBlock,
+)
+from .sleep import (
+    SleepBlock as SleepBlock,
 )
 from .stopblock import (
     StopBlock as StopBlock,
@@ -114,6 +121,8 @@ __all__: Tuple[str, ...] = (
     "BreakBlock",
     "SequentialGather",
     "CommandBlock",
+    "ComponentBlock",
+    "build_components_v2_view",
     "CooldownBlock",
     "EmbedBlock",
     "FiftyFiftyBlock",
@@ -128,6 +137,7 @@ __all__: Tuple[str, ...] = (
     "ReplaceBlock",
     "RequireBlock",
     "ShortCutRedirectBlock",
+    "SleepBlock",
     "StopBlock",
     "StrfBlock",
     "StrictVariableGetterBlock",
