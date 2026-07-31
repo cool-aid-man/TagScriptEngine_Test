@@ -310,12 +310,6 @@ class TestControlUnparseableTakesElse(unittest.TestCase):
         self.assertEqual(self.engine.process("{if(1==1):yes|no}").body, "yes")
         self.assertEqual(self.engine.process("{if(1==2):yes|no}").body, "no")
 
-    def test_extra_pipes_belong_to_else(self):
-        # Previously a 3-part payload matched neither arm and the whole raw
-        # payload was returned.
-        self.assertEqual(self.engine.process("{if(1==1):then|else|c}").body, "then")
-        self.assertEqual(self.engine.process("{if(1==2):then|else|c}").body, "else|c")
-
     def test_multi_statement_parameter_unaffected(self):
         self.assertEqual(self.engine.process("{all(1==1|2==2):yes|no}").body, "yes")
         self.assertEqual(self.engine.process("{all(1==1|2==3):yes|no}").body, "no")
@@ -327,6 +321,65 @@ class TestControlUnparseableTakesElse(unittest.TestCase):
         # the seed adapter keeps the verb intact and the else branch is taken.
         seed = {"args": StringAdapter("(", escape=True)}
         self.assertEqual(self.engine.process("{if({args}==1):yes|no}", seed).body, "no")
+
+
+class TestControlMultiPipePayload(unittest.TestCase):
+    """
+    Only an exactly-two-part payload is a `then|else` pair. Any other count is the
+    whole payload on true and nothing on false.
+
+    Do not "fix" this into a maxsplit=1 then/else. The multi-pipe payload is what
+    makes `{{if(cond):block(param):a|b|c}}` work: the outer braces rebuild a block
+    out of the true branch, so its own pipes have to survive the if untouched.
+    Splitting at the first pipe hands the block half a payload on true, and leaks
+    the remainder as a literal `{...}` on false.
+    """
+
+    def setUp(self):
+        self.engine = Interpreter(
+            [
+                block.AssignmentBlock(),
+                block.IfBlock(),
+                block.AnyBlock(),
+                block.AllBlock(),
+                block.EmbedBlock(),
+                block.LooseVariableGetterBlock(),
+            ]
+        )
+
+    def test_three_part_payload_is_not_a_then_else_pair(self):
+        self.assertEqual(self.engine.process("{if(1==1):a|b|c}").body, "a|b|c")
+        self.assertEqual(self.engine.process("{if(1==2):a|b|c}").body, "")
+
+    def test_two_part_payload_is_still_then_else(self):
+        self.assertEqual(self.engine.process("{if(1==1):then|else}").body, "then")
+        self.assertEqual(self.engine.process("{if(1==2):then|else}").body, "else")
+
+    def test_one_part_payload_is_then_only(self):
+        self.assertEqual(self.engine.process("{if(1==1):only}").body, "only")
+        self.assertEqual(self.engine.process("{if(1==2):only}").body, "")
+
+    def test_any_and_all_agree_with_if(self):
+        self.assertEqual(self.engine.process("{any(1==2|1==1):a|b|c}").body, "a|b|c")
+        self.assertEqual(self.engine.process("{all(1==1|2==2):a|b|c}").body, "a|b|c")
+        self.assertEqual(self.engine.process("{all(1==1|2==3):a|b|c}").body, "")
+
+    def test_outer_braces_rebuild_a_block_from_the_true_branch(self):
+        response = self.engine.process("{=():}{{if(1==1):embed(field):Name|Value|true}}")
+        self.assertEqual(response.body.strip(), "")
+        field = response.actions["embed"].fields[0]
+        self.assertEqual((field.name, field.value, field.inline), ("Name", "Value", True))
+
+    def test_blank_variable_suppresses_the_false_branch(self):
+        response = self.engine.process("{=():}{{if(1==2):embed(field):Name|Value|true}}")
+        self.assertEqual(response.body.strip(), "")
+        self.assertNotIn("embed", response.actions)
+
+    def test_without_the_blank_variable_the_empty_verb_remains(self):
+        # `{}` has no block to claim it, so it stays - which is why the idiom
+        # needs `{=():}` to define an empty-named variable first.
+        response = self.engine.process("{{if(1==2):embed(field):Name|Value|true}}")
+        self.assertEqual(response.body.strip(), "{}")
 
 
 class TestCaseBlocksDeclineWithoutParameter(unittest.TestCase):
