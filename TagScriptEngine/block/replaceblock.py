@@ -95,9 +95,7 @@ class PythonBlock(verb_required_block(True, payload=True, parameter=True)):  # t
         # -1 # because "pie" is not in the payload
     """
 
-    def will_accept(self, ctx: Context) -> bool:  # type: ignore
-        dec = cast(str, ctx.verb.declaration).lower()
-        return dec in ("contains", "in", "index")
+    ACCEPTED_NAMES: Tuple[str, ...] = ("in", "contains", "index")
 
     def process(self, ctx: Context) -> str:
         dec: str = cast(str, ctx.verb.declaration).lower()

@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import datetime
 from random import choice
-from typing import Any, Dict, Union, cast, Tuple
+from typing import Any, Dict, Optional, Union, cast, Tuple
 
 import discord
 
@@ -472,9 +472,10 @@ class GuildAdapter(DiscordAttributeAdapter):
         additional_methods: Dict[str, Any] = {"random": self.random_member}
         self._methods.update(additional_methods)
 
-    def random_member(self) -> discord.Member:
+    def random_member(self) -> Optional[discord.Member]:
         object: discord.Guild = cast(discord.Guild, self.object)
-        return choice(object.members)
+        # the member cache can be empty (no members intent / not chunked yet)
+        return choice(object.members) if object.members else None
 
 
 class RoleAdapter(DiscordAttributeAdapter):
