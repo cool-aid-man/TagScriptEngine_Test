@@ -4,6 +4,7 @@ from typing import Optional, Tuple, cast
 
 from ..interface import verb_required_block
 from ..interpreter import Context
+from ..utils import unescape_content
 
 __all__: Tuple[str, ...] = ("ReplaceBlock", "PythonBlock")
 
@@ -98,17 +99,18 @@ class PythonBlock(verb_required_block(True, payload=True, parameter=True)):  # t
 
     def process(self, ctx: Context) -> str:
         dec: str = cast(str, ctx.verb.declaration).lower()
+        # These three match text against text, so both sides have to be the value
+        # the user actually typed. Adapter output arrives escaped - a `|` from an
+        # invoker is `\|` - and without stripping that it can never equal the `|`
+        # it is being compared to.
+        parameter = cast(str, unescape_content(ctx.verb.parameter))
+        payload = cast(str, unescape_content(ctx.verb.payload))
         if dec == "contains":
-            return str(bool(ctx.verb.parameter in cast(str, ctx.verb.payload).split())).lower()
+            return str(bool(parameter in payload.split())).lower()
         elif dec == "in":
-            return str(bool(cast(str, ctx.verb.parameter) in cast(str, ctx.verb.payload))).lower()
+            return str(bool(parameter in payload)).lower()
         else:
             try:
-                return str(
-                    cast(str, ctx.verb.payload)
-                    .strip()
-                    .split()
-                    .index(cast(str, ctx.verb.parameter))
-                )
+                return str(payload.strip().split().index(parameter))
             except ValueError:
                 return "-1"

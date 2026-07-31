@@ -239,6 +239,9 @@ from .utils import (
 from .utils import (
     truncate as truncate,
 )
+from .utils import (
+    unescape_content as unescape_content,
+)
 from .verb import (
     Verb as Verb,
 )
@@ -322,6 +325,7 @@ __all__: Tuple[str, ...] = (
     "build_node_tree",
     "truncate",
     "escape_content",
+    "unescape_content",
     "maybe_await",
     "Verb",
     "__version__",

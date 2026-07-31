@@ -7,7 +7,7 @@ import unittest
 
 from TagScriptEngine import Interpreter, StringAdapter, Verb, block
 from TagScriptEngine.block.helpers import helper_parse_if, helper_split
-from TagScriptEngine.utils import truncate
+from TagScriptEngine.utils import escape_content, truncate, unescape_content
 
 
 class TestPythonBlockCrash(unittest.TestCase):
@@ -321,6 +321,67 @@ class TestControlUnparseableTakesElse(unittest.TestCase):
         # the seed adapter keeps the verb intact and the else branch is taken.
         seed = {"args": StringAdapter("(", escape=True)}
         self.assertEqual(self.engine.process("{if({args}==1):yes|no}", seed).body, "no")
+
+
+class TestEscapesAreConsumedBeforeComparing(unittest.TestCase):
+    """
+    Adapter output is escaped so the parser cannot mistake user text for syntax,
+    but the marks were never removed - so a `|` the invoker typed arrived as `\\|`
+    and could never equal the `|` it was compared to. Blocks that use text as a
+    value now unescape first.
+    """
+
+    def setUp(self):
+        self.engine = Interpreter(
+            [
+                block.AssignmentBlock(),
+                block.IfBlock(),
+                block.EmbedBlock(),
+                block.PythonBlock(),
+                block.ShortCutRedirectBlock("args"),
+                block.LooseVariableGetterBlock(),
+            ]
+        )
+
+    def run_with(self, script, args):
+        return self.engine.process(script, {"args": StringAdapter(args, escape=True)})
+
+    def test_unescape_content_is_the_inverse_of_escape_content(self):
+        raw = "a|b (c) d:e {f}"
+        self.assertEqual(unescape_content(escape_content(raw)), raw)
+        self.assertIsNone(unescape_content(None))
+
+    def test_contains_matches_a_delimiter_the_invoker_typed(self):
+        self.assertEqual(self.run_with("{contains(|):{args}}", "a | b").body, "true")
+        self.assertEqual(self.run_with("{contains(|):{args}}", "a b").body, "false")
+
+    def test_in_and_index_match_too(self):
+        self.assertEqual(self.run_with("{in(|):{args}}", "a|b").body, "true")
+        self.assertEqual(self.run_with("{index(|):{args}}", "a | b").body, "1")
+
+    def test_comparisons_see_the_text_the_invoker_typed(self):
+        self.assertEqual(self.run_with("{if({args}==a|b):Y|N}", "a|b").body, "Y")
+        self.assertEqual(self.run_with("{if({args}==a(b):c):Y|N}", "a(b):c").body, "Y")
+        self.assertEqual(self.run_with("{if({args}==a|b):Y|N}", "other").body, "N")
+
+    def test_the_reported_script(self):
+        script = (
+            "{=():}{{if({contains(|):{args(3+)}}==true):"
+            "embed(field): __**Requirement**__:|> `{args(2):|}`|true}}"
+        )
+        response = self.run_with(script, "1 2 3 4 | 6 | 8")
+        self.assertEqual(response.body.strip(), "")
+        field = response.actions["embed"].fields[0]
+        self.assertEqual(
+            (field.name.strip(), field.value.strip()), ("__**Requirement**__:", "> ` 6 `")
+        )
+        self.assertNotIn("embed", self.run_with(script, "1 2 3 4 5 6").actions)
+
+    def test_delimiter_splitting_is_still_escape_aware(self):
+        # The other half of the contract, and it must not follow: an escaped `|`
+        # is still not a delimiter, so an invoker's pipe cannot split a field.
+        self.assertEqual(helper_split(r"a\|b"), [r"a\|b"])
+        self.assertEqual(helper_split(r"a\|b|c"), [r"a\|b", "c"])
 
 
 class TestControlMultiPipePayload(unittest.TestCase):
