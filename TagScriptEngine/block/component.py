@@ -10,7 +10,6 @@ from ..interface import Block
 from ..interpreter import Context
 from .helpers import helper_split
 
-
 __all__: Tuple[str, ...] = ("ComponentBlock", "build_components_v2_view")
 
 # Discord components v2 text limit (total across all text displays when the
@@ -186,7 +185,8 @@ class ComponentBlock(Block):
 
         if attribute == "text":
             if payload is None:
-                return None
+                # Consume it - None would echo the raw block into the message.
+                return ""
             if self._total_text(layout) + len(payload) > TEXT_LIMIT:
                 return f"`MAX COMPONENT TEXT LENGTH REACHED ({TEXT_LIMIT})`"
             if self._at_component_limit(layout):
@@ -206,7 +206,8 @@ class ComponentBlock(Block):
 
         if attribute in ("color", "colour"):
             if not payload:
-                return None
+                # Consume it - None would echo the raw block into the message.
+                return ""
             try:
                 color = self._parse_color(payload)
             except ComponentParseError as error:
@@ -221,14 +222,13 @@ class ComponentBlock(Block):
                 return f"`MAX COMPONENT COUNT REACHED ({MAX_COMPONENTS})`"
             keyword = (payload or "").strip().lower()
             visible, large = SEPARATOR_KEYWORDS.get(keyword, (True, False))
-            layout["items"].append(
-                {"type": "separator", "visible": visible, "large": large}
-            )
+            layout["items"].append({"type": "separator", "visible": visible, "large": large})
             return ""
 
         if attribute == "thumbnail":
             if not payload:
-                return None
+                # Consume it - None would echo the raw block into the message.
+                return ""
             # Attach to the most recent text block, converting it to a section.
             for item in reversed(layout["items"]):
                 if item["type"] == "text":
@@ -239,21 +239,20 @@ class ComponentBlock(Block):
                 # A fresh section costs two components (section + thumbnail).
                 if self._at_component_limit(layout, adding=2):
                     return f"`MAX COMPONENT COUNT REACHED ({MAX_COMPONENTS})`"
-                layout["items"].append(
-                    {"type": "section", "content": "", "thumbnail": payload}
-                )
+                layout["items"].append({"type": "section", "content": "", "thumbnail": payload})
             return ""
 
         if attribute == "image":
             if not payload:
-                return None
+                # Consume it - None would echo the raw block into the message.
+                return ""
             # Delimiters: ;; takes priority (same as embed fields); when ;; is
             # present, | and ~ are not used. Otherwise split on | or ~.
             split = helper_split(payload, double_semicolon=True)
             raw = split if split is not None else [payload]
             urls = [url.strip() for url in raw if url.strip()]
             if not urls:
-                return None
+                return ""
             # Only coalesce into the previous gallery when it is the most recent
             # item, so images keep document order relative to other blocks.
             items = layout["items"]
@@ -273,7 +272,7 @@ class ComponentBlock(Block):
                 gallery["urls"].append(url)
             return ""
 
-        return None
+        return ""
 
     @staticmethod
     def return_error(error: Exception) -> str:
@@ -319,11 +318,7 @@ def build_components_v2_view(
     if leading_content:
         # The folded-in plain output counts toward the V2 text cap, so trim it
         # to whatever budget the layout's text leaves.
-        used = sum(
-            len(i["content"])
-            for i in layout["items"]
-            if i["type"] in ("text", "section")
-        )
+        used = sum(len(i["content"]) for i in layout["items"] if i["type"] in ("text", "section"))
         remaining = TEXT_LIMIT - used
         if remaining <= 0:
             leading_content = None
@@ -341,24 +336,16 @@ def build_components_v2_view(
         elif kind == "section":
             text = item.get("content") or "​"
             children.append(
-                discord.ui.Section(
-                    text, accessory=discord.ui.Thumbnail(item["thumbnail"])
-                )
+                discord.ui.Section(text, accessory=discord.ui.Thumbnail(item["thumbnail"]))
             )
         elif kind == "separator":
             spacing = (
-                discord.SeparatorSpacing.large
-                if item["large"]
-                else discord.SeparatorSpacing.small
+                discord.SeparatorSpacing.large if item["large"] else discord.SeparatorSpacing.small
             )
-            children.append(
-                discord.ui.Separator(visible=item["visible"], spacing=spacing)
-            )
+            children.append(discord.ui.Separator(visible=item["visible"], spacing=spacing))
         elif kind == "gallery":
             children.append(
-                discord.ui.MediaGallery(
-                    *[discord.MediaGalleryItem(url) for url in item["urls"]]
-                )
+                discord.ui.MediaGallery(*[discord.MediaGalleryItem(url) for url in item["urls"]])
             )
 
     if not children:

@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from typing import Tuple
+from typing import Optional, Tuple
 
 from ..interface import Block
 from ..interpreter import Context
-
 
 __all__: Tuple[str, ...] = ("UpperBlock", "LowerBlock")
 
@@ -32,9 +31,11 @@ class UpperBlock(Block):
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("upper", "uppercase")
 
-    def process(self, ctx: Context) -> str:
+    def process(self, ctx: Context) -> Optional[str]:
+        # Decline instead of consuming, so `{upper}` falls through to a variable
+        # of that name like `{math}` does.
         if ctx.verb.parameter is None:
-            return ""
+            return None
         return ctx.verb.parameter.upper()
 
 
@@ -61,7 +62,8 @@ class LowerBlock(Block):
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("lower", "lowercase")
 
-    def process(self, ctx: Context) -> str:
+    def process(self, ctx: Context) -> Optional[str]:
+        # See UpperBlock.
         if ctx.verb.parameter is None:
-            return ""
+            return None
         return ctx.verb.parameter.lower()
