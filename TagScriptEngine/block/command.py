@@ -6,6 +6,7 @@ from typing import Any, Awaitable, Generator, Iterator, List, Optional, Tuple, T
 
 from ..interface import Block, verb_required_block
 from ..interpreter import Context
+from ..utils import unescape_content
 
 T = TypeVar("T")
 
@@ -42,7 +43,9 @@ class CommandBlock(verb_required_block(True, payload=True)):  # type: ignore
         super().__init__()
 
     def process(self, ctx: Context) -> Optional[str]:
-        command = ctx.verb.payload.strip()  # type: ignore
+        # The payload is dispatched as a real command, so it has to be the text
+        # the user typed - `echo 3\:30` would invoke echo with a literal backslash.
+        command = unescape_content(ctx.verb.payload).strip()  # type: ignore
         actions = ctx.response.actions.get("commands")
         if actions:
             if len(actions) >= self.limit:

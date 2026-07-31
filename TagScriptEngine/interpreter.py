@@ -14,7 +14,7 @@ from .exceptions import (
     WorkloadExceededError,
 )
 from .interface import Adapter, Block
-from .utils import maybe_await
+from .utils import maybe_await, unescape_content
 from .verb import Verb
 
 __all__: Tuple[str, ...] = (
@@ -281,11 +281,14 @@ class Interpreter:
 
     @staticmethod
     def _return_response(response: Response, output: str) -> Response:
+        # Last stop. Escapes exist so the parser cannot mistake user text for
+        # syntax; parsing is over, so the marks come off before anyone reads this
+        # as a message. Shared by both interpreters.
         if response.body is None:
-            response.body = output.strip()
+            response.body = cast(str, unescape_content(output)).strip()
         else:
             # Dont override an overridden response.
-            response.body = response.body.strip()
+            response.body = cast(str, unescape_content(response.body)).strip()
         return response
 
     def process(

@@ -377,6 +377,24 @@ class TestEscapesAreConsumedBeforeComparing(unittest.TestCase):
         )
         self.assertNotIn("embed", self.run_with(script, "1 2 3 4 5 6").actions)
 
+    def test_the_message_shows_what_the_user_typed(self):
+        self.assertEqual(self.run_with("{args}", "a|b (c) d:e").body, "a|b (c) d:e")
+
+    def test_command_payloads_are_dispatched_unescaped(self):
+        # These are invoked as real commands, so a leftover mark is a wrong
+        # argument, not a cosmetic blemish.
+        engine = Interpreter([block.CommandBlock(), block.LooseVariableGetterBlock()])
+        response = engine.process(
+            "{c:remindme {args}}", {"args": StringAdapter("3:30 do (the) thing", escape=True)}
+        )
+        self.assertEqual(response.actions["commands"], ["remindme 3:30 do (the) thing"])
+
+    def test_escaping_still_protects_the_parse(self):
+        # The reason the marks exist: an unbalanced paren in user input must not
+        # corrupt the verb around it.
+        self.assertEqual(self.run_with("{if({args}==1):yes|no}", "(").body, "no")
+        self.assertEqual(self.run_with("{if({args}==1):yes|no}", ")").body, "no")
+
     def test_delimiter_splitting_is_still_escape_aware(self):
         # The other half of the contract, and it must not follow: an escaped `|`
         # is still not a delimiter, so an invoker's pipe cannot split a field.
