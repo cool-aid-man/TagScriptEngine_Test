@@ -20,6 +20,19 @@ class TestPythonBlockCrash(unittest.TestCase):
         for script in ("{in(apple)}", "{contains(x)}", "{index(x)}"):
             self.assertEqual(self.engine.process(script).body, script)
 
+    def test_empty_payload_is_answered(self):
+        # A payload that resolved to "" is a real question with a real answer.
+        # Declining leaked `{contains(|):}` into the message and, worse, made the
+        # enclosing `{if(...==false)}` guard unsatisfiable.
+        self.assertEqual(self.engine.process("{contains(x):}").body, "false")
+        self.assertEqual(self.engine.process("{in(x):}").body, "false")
+        self.assertEqual(self.engine.process("{index(x):}").body, "-1")
+
+    def test_empty_parameter_still_declines(self):
+        # Unlike the payload, an empty parameter is not a question.
+        for script in ("{contains():x}", "{in():x}", "{index():x}"):
+            self.assertEqual(self.engine.process(script).body, script)
+
     def test_normal_usage_still_works(self):
         self.assertEqual(self.engine.process("{in(apple):apple pie}").body, "true")
         self.assertEqual(self.engine.process("{contains(pie):apple pie}").body, "true")

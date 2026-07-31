@@ -46,7 +46,7 @@ class ReplaceBlock(verb_required_block(True, payload=True, parameter=True)):  # 
         return cast(str, ctx.verb.payload).replace(before, after)
 
 
-class PythonBlock(verb_required_block(True, payload=True, parameter=True)):  # type: ignore
+class PythonBlock(verb_required_block(True, parameter=True)):  # type: ignore
     """
     The in block serves three different purposes depending on the alias that is used.
 
@@ -61,6 +61,12 @@ class PythonBlock(verb_required_block(True, payload=True, parameter=True)):  # t
 
         Both ``contains`` and ``index`` perform **exact** matching on whitespace-split words.
         For example, ``food`` will **not** match ``food.`` (with trailing punctuation).
+
+        An **empty payload** is answered, not declined - ``{contains(x):}`` is
+        ``false`` and ``{index(x):}`` is ``-1``. This matters when the payload is
+        a variable that resolved to nothing, e.g. ``{contains(|):{args(7+)}}``
+        with fewer than 7 arguments. Omitting the payload entirely
+        (``{contains(x)}``) is still not a usable form and is left alone.
 
     **Usage:** ``{in(<string>):<payload>}``
 
@@ -95,6 +101,13 @@ class PythonBlock(verb_required_block(True, payload=True, parameter=True)):  # t
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("in", "contains", "index")
+
+    @classmethod
+    def will_accept(cls, ctx: Context) -> bool:
+        # The payload must be present but may be empty: "is x in nothing" has a
+        # real answer, and declining would leak the raw block into the message
+        # exactly when a variable in the payload happened to resolve to "".
+        return ctx.verb.payload is not None and super().will_accept(ctx)
 
     def process(self, ctx: Context) -> str:
         dec: str = cast(str, ctx.verb.declaration).lower()
