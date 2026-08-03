@@ -124,9 +124,10 @@ class UserAdapter(DiscordAttributeAdapter):
     bot
         Wheather or not the user is a bot.
     accent_color
-        The user's accent color if banner is not present.
+        The user's accent color if banner is not present, otherwise empty.
+        Only delivered on a fetched user, so it is usually empty.
     avatar_decoration
-        A link to the user's avatar decoration.
+        A link to the user's avatar decoration, or empty if they have none.
 
     """
 
@@ -212,8 +213,8 @@ class MemberAdapter(DiscordAttributeAdapter):
         joined_at: datetime.datetime = getattr(object, "joined_at", None) or self.object.created_at
         # ``timed_out_until`` always exists on a Member but may be ``None`` or a
         # past datetime (an expired timeout Discord hasn't cleared yet), so it
-        # must be compared against the current time. Returns ``False`` when the
-        # member isn't currently timed out, rather than rendering literally.
+        # must be compared against the current time. Empty when not timed out -
+        # test it with `{if({user(timed_out)}==):...}`, not `==False`.
         timed_out_until: Any = getattr(object, "timed_out_until", None)
         is_timed_out: bool = bool(timed_out_until) and timed_out_until > discord.utils.utcnow()
         # ``Member.banner``/``display_banner`` is only populated when the member
@@ -370,11 +371,17 @@ class GuildAdapter(DiscordAttributeAdapter):
     boost_level
         The server's current boost level/tier.
     discovery_splash
-        A link to the server's discovery splash.
+        A link to the server's discovery splash, or empty if it has none.
     invite_splash
-        A link to the server's invite splash.
+        A link to the server's invite splash, or empty if it has none.
     banner
-        A link to the server's banner.
+        A link to the server's banner, or empty if it has none.
+
+    .. note::
+        Every attribute above is **empty** when the server does not have it -
+        never ``False`` or the raw block. Test one with ``{if({server(banner)}==):
+        no banner|{server(banner)}}``; see :class:`.AssignmentBlock` for why
+        ``==False`` is not the right check.
     """
 
     def update_attributes(self) -> None:
@@ -444,7 +451,7 @@ class RoleAdapter(DiscordAttributeAdapter):
     color
         The role's color.
     display_icon
-        The role's icon.
+        A link to the role's icon, or empty if it has none.
     hoist
         Wheather the role is hoisted or not.
     managed
