@@ -52,18 +52,23 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
 
     .. caution::
         - You can name variables with **anything** ``except`` existing block names or aliases.
-        - Which one wins depends on the order the host registered its blocks:
-          the interpreter uses the **first** block that returns a value. Tags
-          registers the variable getters ahead of everything else, so there a
-          variable **shadows** a block of the same name::
+        - The interpreter uses the **first** registered block that accepts the
+          form *and* returns a value. A block that cannot handle a bare
+          ``{name}`` declines it, and the variable getter reads the variable
+          instead - which is why most block names are still usable as variables::
 
-            {=(del):hello} {del}    # hello - the variable is read
-                                    # not the delete block, which would have
-                                    # silently deleted the invoking message
+            {=(math):zzz} {math:1+1}   # 2.0   - the block handles this form
+            {=(math):zzz} {math}       # zzz   - the block declines, variable wins
+            {=(del):hello} {del}       # hello - variable wins; the delete block
+                                       #         would have deleted the message
 
-        - Relying on that is still a trap - the same script behaves differently
-          on a host that orders its blocks the other way. Pick a name that is
-          not a block name or alias and this never comes up.
+        - The exceptions are blocks that legitimately accept a bare ``{name}``
+          and are registered before the getters. In Tags that is ``50``,
+          ``5050``, ``break``, ``short``, ``shortcircuit`` and ``unix`` - a
+          variable of those names can be assigned but never read.
+        - Either way this is host-specific: the same script behaves differently
+          wherever the blocks are registered in another order. Pick a name that
+          is not a block name or alias and none of it applies.
 
     .. raw:: html
 

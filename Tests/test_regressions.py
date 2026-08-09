@@ -342,6 +342,45 @@ class TestControlUnparseableTakesElse(unittest.TestCase):
         self.assertEqual(self.engine.process("{if({args}==1):yes|no}", seed).body, "no")
 
 
+class TestStrictGetterSurvivesVerbRewrite(unittest.TestCase):
+    """A digit-named variable made {1} raise ProcessError when `args` was unset.
+
+    ShortCutRedirectBlock rewrites `{1}` into `{args(1)}` during process, but the
+    acceptor list was fixed from the original declaration - so the strict getter
+    had already approved `1` and then looked up `args`, which need not exist.
+    Reachable as `[p]tag run {=(1):x}{1}`, which seeds no `args`.
+    """
+
+    def setUp(self):
+        self.blocks = [
+            block.AssignmentBlock(),
+            block.FiftyFiftyBlock(),
+            block.ShortCutRedirectBlock("args"),
+            block.LooseVariableGetterBlock(),
+            block.StrictVariableGetterBlock(),
+        ]
+
+    def run_script(self, script, seed=None):
+        return Interpreter(self.blocks).process(script, seed or {}).body
+
+    def test_digit_variable_without_args_does_not_crash(self):
+        for script in ("{=(1):x}{1}", "{=(50):x}{50}", "{=(5050):x}{5050}"):
+            with self.subTest(script=script):
+                # The shortcut still wins - the variable is simply unreachable -
+                # but an unresolved verb is left as text, not raised.
+                self.assertEqual(self.run_script(script), script[script.index("}") + 1 :])
+
+    def test_shortcut_still_resolves_when_args_exists(self):
+        seed = {"args": StringAdapter("Coolaid is setting up the table.")}
+        self.assertEqual(self.run_script("{1}", seed), "Coolaid")
+        self.assertEqual(self.run_script("{2}", seed), "is")
+
+    def test_shortcut_resolves_against_an_assigned_args(self):
+        # `args` need not be seeded - assigning it works the same way.
+        script = "{=(args):Coolaid is setting up the table.}{1}|{args(1)}|{5}"
+        self.assertEqual(self.run_script(script), "Coolaid|Coolaid|the")
+
+
 class TestConditionalEmbedFieldIdiom(unittest.TestCase):
     """`{{if(cond):embed(field):name|value|inline}}` - a conditional embed field.
 
