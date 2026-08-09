@@ -51,24 +51,20 @@ class AssignmentBlock(verb_required_block(False, parameter=True)):  # type: igno
         # The day is Monday.
 
     .. caution::
-        - You can name variables with **anything** ``except`` existing block names or aliases.
-        - The interpreter uses the **first** registered block that accepts the
-          form *and* returns a value. A block that cannot handle a bare
-          ``{name}`` declines it, and the variable getter reads the variable
-          instead - which is why most block names are still usable as variables::
+        **Don't name a variable after a block.** It looks like it works, but from
+        then on that name sometimes gives you your text and sometimes runs the
+        block - and you can't tell which by looking::
 
-            {=(math):zzz} {math:1+1}   # 2.0   - the block handles this form
-            {=(math):zzz} {math}       # zzz   - the block declines, variable wins
-            {=(del):hello} {del}       # hello - variable wins; the delete block
-                                       #         would have deleted the message
+            {=(delete):Hi} {delete}     # Hi   - your text. The message is NOT
+                                        #        deleted, the block never ran.
+            {=(math):zzz} {math}        # zzz  - your text
+            {=(math):zzz} {math:1+1}    # 2.0  - the block ran, not your text
 
-        - The exceptions are blocks that legitimately accept a bare ``{name}``
-          and are registered before the getters. In Tags that is ``50``,
-          ``5050``, ``break``, ``short``, ``shortcircuit`` and ``unix`` - a
-          variable of those names can be assigned but never read.
-        - Either way this is host-specific: the same script behaves differently
-          wherever the blocks are registered in another order. Pick a name that
-          is not a block name or alias and none of it applies.
+        A few names can be set but **never** read back - you always get the
+        block: ``50``, ``5050``, ``break``, ``short``, ``shortcircuit``, ``unix``.
+
+        Pick a name no block uses - ``{=(may_delete):...}``, ``{=(total):...}`` -
+        and none of this applies.
 
     .. raw:: html
 
