@@ -211,14 +211,11 @@ class MemberAdapter(DiscordAttributeAdapter):
         # `or`, not a getattr default: Member.joined_at always exists but is
         # Optional, so the default never fired and None reached .timestamp().
         joined_at: datetime.datetime = getattr(object, "joined_at", None) or self.object.created_at
-        # ``timed_out_until`` always exists on a Member but may be ``None`` or a
-        # past datetime (an expired timeout Discord hasn't cleared yet), so it
-        # must be compared against the current time. Empty when not timed out -
-        # test it with `{if({user(timed_out)}==):...}`, not `==False`.
+        # So ``timed_out_until`` must be compared against the current time.
+        # And Returns ``False`` when the member isn't currently timed out.
         timed_out_until: Any = getattr(object, "timed_out_until", None)
         is_timed_out: bool = bool(timed_out_until) and timed_out_until > discord.utils.utcnow()
-        # ``Member.banner``/``display_banner`` is only populated when the member
-        # was retrieved via an explicit fetch; it is ``None`` for cached members.
+        # ``Member.banner``/``display_banner`` is now explicitly fetched.
         banner: Any = getattr(object, "display_banner", None) or getattr(object, "banner", None)
         additional_attributes: Dict[str, Any] = {
             "color": object.color,
@@ -309,9 +306,6 @@ class ChannelAdapter(DiscordAttributeAdapter):
 
     def update_attributes(self) -> None:
         channel: Any = self.object
-        # Threads carry no nsfw/topic of their own - both live on the parent.
-        # Everything else is read with getattr so voice/forum/stage/category/DM
-        # resolve too, instead of falling through and leaking the raw tagscript.
         source: Any = getattr(channel, "parent", None) or channel
         additional_attributes: Dict[str, Any] = {
             "nsfw": getattr(source, "nsfw", False),

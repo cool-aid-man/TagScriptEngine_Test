@@ -32,9 +32,7 @@ class UpperBlock(Block):
     ACCEPTED_NAMES: Tuple[str, ...] = ("upper", "uppercase")
 
     def process(self, ctx: Context) -> Optional[str]:
-        # Consume a bare `{upper}` rather than declining it: declining leaks the
-        # raw block into the message, and the only thing it buys is letting a
-        # variable of the same name win - a name the assign docs say not to use.
+        # Consume bare `{upper}` to prevent raw block leaks; variable name collisions are discouraged anyway.
         if ctx.verb.parameter is None:
             return ""
         return ctx.verb.parameter.upper()

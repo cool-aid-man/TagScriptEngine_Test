@@ -12,13 +12,11 @@ from .helpers import helper_split
 
 __all__: Tuple[str, ...] = ("ComponentBlock", "build_components_v2_view")
 
-# Discord components v2 text limit (total across all text displays when the
-# IS_COMPONENTS_V2 flag is set on the message).
+# Discord components v2 text limit
 TEXT_LIMIT: int = 4000
 
-# Discord allows at most 40 total components per message (nested components
-# count toward this). One slot is reserved for the plain-output text block
-# that may be folded in at send time.
+# Discord limits messages to 40 components (including nested).
+# Reserve 1 slot for plain-text output folded in at send time.
 MAX_COMPONENTS: int = 40
 
 # A single media gallery holds at most 10 items.
@@ -280,10 +278,8 @@ class ComponentBlock(Block):
 
     @staticmethod
     def _parse_color(argument: str) -> int:
-        # Accepts the same input as the embed block's colour attribute: a hex
-        # literal, or the name of any `discord.Colour` classmethod that isn't a
-        # `from_*` constructor. The names are resolved off `discord.Colour` at
-        # call time rather than listed here, so they track discord.py upgrades.
+        # Accepts hex literals or non-`from_*` `discord.Colour` classmethods (matches embed block colour).
+        # Resolved dynamically at runtime to track discord.py updates.
         arg = argument.strip().replace("0x", "").lstrip("#").lower()
         if not arg:
             raise ComponentParseError(f'Colour "{argument}" is invalid.')
@@ -316,8 +312,6 @@ def build_components_v2_view(
     """
     items: List[Dict[str, Any]] = []
     if leading_content:
-        # The folded-in plain output counts toward the V2 text cap, so trim it
-        # to whatever budget the layout's text leaves.
         used = sum(len(i["content"]) for i in layout["items"] if i["type"] in ("text", "section"))
         remaining = TEXT_LIMIT - used
         if remaining <= 0:

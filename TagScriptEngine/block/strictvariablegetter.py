@@ -34,11 +34,8 @@ class StrictVariableGetterBlock(Block):
         return ctx.verb.declaration in ctx.response.variables
 
     def process(self, ctx: Context) -> Optional[str]:
-        # Look the name up again rather than trusting will_accept: it approved
-        # the *original* declaration, and ShortCutRedirectBlock rewrites the verb
-        # while the acceptor list is already fixed, so `{1}` can arrive here as
-        # `args` - a name that need not exist. Indexing raised KeyError and took
-        # the whole tag down; declining lets the raw block through instead.
+        # Re-check variable as ShortCutRedirectBlock may rewrite verbs post-approval (e.g., `{1}` -> `{args}`).
+        # Returning None safely leaves the raw block if the target variable is undefined.
         adapter = ctx.response.variables.get(cast(str, ctx.verb.declaration))
         if adapter is None:
             return None

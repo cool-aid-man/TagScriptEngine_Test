@@ -72,9 +72,7 @@ class SleepBlock(Block):
     ACCEPTED_NAMES: Tuple[str, ...] = ("sleep", "pause", "wait")
 
     def __init__(self, limit: float = 10.0) -> None:
-        # The maximum number of seconds a single tag may sleep in total. Anyone
-        # can invoke a tag and every sleep holds that invocation open, so this
-        # budget is shared across every sleep block in the tag.
+        # Maximum total sleep time (in seconds) shared across all sleep blocks in a tag.
         self.limit: float = limit
         super().__init__()
 

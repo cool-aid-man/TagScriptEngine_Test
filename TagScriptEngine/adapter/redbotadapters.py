@@ -73,10 +73,8 @@ class RedCommandAdapter(SimpleAdapter["Command"]):
 
     def update_attributes(self) -> None:
         command: Command = self.object
-        # ``description`` is the ``description=`` kwarg, which almost no command
-        # sets - the docstring goes to ``help`` (and ``short_doc`` is its first
-        # line). Fall back to the help text so {commandinfo(description)} returns
-        # something useful instead of an empty string.
+        # Docstrings populate `help` rather than `description`.
+        # Fall back to `help` so {commandinfo(description)} isn't empty.
         short_doc: str = getattr(command, "short_doc", "") or ""
         description: str = getattr(command, "description", "") or short_doc
         self._attributes.update(

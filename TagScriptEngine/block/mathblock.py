@@ -263,15 +263,10 @@ class MathBlock(Block):
             return f"`MATH LIMIT EXCEEDED ({error})`"
         except Exception:
             return None
-        # ints first, and without isfinite: they are always finite, and
-        # isfinite() converts to float, which raises OverflowError past ~1.8e308.
-        # round/trunc/abs keep int**int exact, so _guarded_pow's 1000-digit
-        # ceiling lets through ints far wider than a float.
+        # Handle ints first without `isfinite()`, as float coercion raises OverflowError on large ints.
         if isinstance(result, int):
             return str(result)
-        # A fractional exponent on a negative base returns a Python complex, and
-        # str() of it leaks the repr into the message. Decline instead, which is
-        # what {math:sqrt(-1)} already does for the same "no real result" case.
+        # Decline complex numbers (non-real results) to prevent leaking Python repr into output.
         if not isinstance(result, float) or not math.isfinite(result):
             return None
         return str(result)

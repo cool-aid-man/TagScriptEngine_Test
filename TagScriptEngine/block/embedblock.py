@@ -321,10 +321,7 @@ class EmbedBlock(Block):
                 url=embed.author.url,
                 icon_url=embed.author.icon_url,
             )
-        # Addressed by index, and one set_field_at per field: set_field_at
-        # replaces the field, which invalidates the proxy a second
-        # `embed.fields.index(field)` would look for - and truncating the name in
-        # its own call re-passed the untruncated value (and vice versa).
+        # Update fields once by index: `set_field_at` replaces the field, invalidating subsequent index lookups.
         for idx, field in enumerate(embed.fields):
             name, value = field.name, field.value
             over_name = bool(name) and len(name) > FIELD_LIMITS["field.name"]
@@ -349,13 +346,9 @@ class EmbedBlock(Block):
             return str(error)
         if length > 6000:
             return f"`MAX EMBED LENGTH REACHED ({length}/6000)`"
-        # An empty embed registers an action the host then tries to send, and
-        # Discord rejects the whole message. Consume without registering.
-        #
-        # len() only counts the text fields, so every non-text attribute has to
-        # be named here: a tag builds its embed across several blocks, and one
-        # that is not registered is one the next block cannot add to. Dropping a
-        # colour-first `{embed(color):red}{embed(description):hi}` lost the colour.
+        # Skip registering empty embeds to prevent Discord API rejection.
+        # Must check non-text attributes (color, image, etc.) so sequential embed blocks
+        # (e.g. `{embed(color):red}`) aren't lost before text is added.
         if not (
             length
             or embed.colour

@@ -14,9 +14,6 @@ def parse_into_output(payload: str, result: Optional[bool]) -> Optional[str]:
     if result is None:
         result = False
     try:
-        # No maxsplit: a payload that is not exactly two parts is handed over
-        # whole on true and dropped on false. `{{if(x):embed(field):n|v|inline}}`
-        # needs that - splitting at the first `|` cuts the inner block apart.
         output = helper_split(payload, False)
         if output is not None and len(output) == 2:
             if result:

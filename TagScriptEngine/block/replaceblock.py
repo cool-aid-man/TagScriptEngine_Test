@@ -104,9 +104,8 @@ class PythonBlock(verb_required_block(True, parameter=True)):  # type: ignore
 
     @classmethod
     def will_accept(cls, ctx: Context) -> bool:
-        # The payload must be present but may be empty: "is x in nothing" has a
-        # real answer, and declining would leak the raw block into the message
-        # exactly when a variable in the payload happened to resolve to "".
+        # Allow empty payloads: checking against `""` is a valid evaluation.
+        # Declining would leak raw block text if a payload variable resolves to empty.
         return ctx.verb.payload is not None and super().will_accept(ctx)
 
     def process(self, ctx: Context) -> str:

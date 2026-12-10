@@ -65,13 +65,11 @@ class RangeBlock(verb_required_block(True, payload=True)):  # type: ignore
             if cast(str, ctx.verb.declaration).lower() == "rangef":
                 lower: float = float(spl[0])
                 upper: float = float(spl[1])
-                # round(x * 10), not int(x) * 10 - truncating first silently
-                # dropped the decimals, so 5.5-7.5 became 5.0-7.0.
+                # Use `round(x * 10)` instead of `int(x)` to preserve decimal places (e.g. 5.5-7.5).
                 low, high = sorted((round(lower * 10), round(upper * 10)))
                 return str(rng.randint(low, high) / 10)
             else:
-                # sorted() so a reversed range like 10-1 still works, rather
-                # than raising out of randint and echoing the raw block.
+                # Use `sorted()` so reversed ranges (e.g. 10-1) work instead of failing `randint`.
                 low, high = sorted((int(float(spl[0])), int(float(spl[1]))))
                 return str(rng.randint(low, high))
         except Exception:

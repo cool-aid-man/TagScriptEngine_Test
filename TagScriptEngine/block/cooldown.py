@@ -56,9 +56,7 @@ class CooldownBlock(verb_required_block(True, payload=True, parameter=True)):  #
 
     @classmethod
     def create_cooldown(cls, key: Any, rate: int, per: float) -> CooldownMapping:
-        # Evict least-recently-*used*, not oldest-inserted: with plain insertion
-        # order, invoking 1024 other tags would flush a hot cooldown and reset
-        # the rate limit it was meant to enforce.
+        # Evict least-recently-used (LRU) to prevent other tags from flushing active cooldowns.
         while len(cls.COOLDOWNS) >= cls.MAX_COOLDOWNS:
             cls.COOLDOWNS.popitem(last=False)
         cooldown = CooldownMapping.from_cooldown(rate, per, lambda x: x)

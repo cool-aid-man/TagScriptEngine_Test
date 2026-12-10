@@ -16,9 +16,7 @@ _log: logging.Logger = logging.getLogger(__name__)
 
 __all__: Tuple[str, ...] = ("Adapter", "SimpleAdapter")
 
-# What an attribute resolves to when the object simply doesn't have one. Empty
-# string rather than None/False: None leaves the block unresolved so the raw
-# `{user(banner)}` leaks into the message, and False renders literally.
+# Default for missing attributes. Uses "" rather than None (leaks raw block) or False (renders "False").
 MISSING: str = ""
 
 
