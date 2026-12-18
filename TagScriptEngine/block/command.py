@@ -18,13 +18,18 @@ class CommandBlock(verb_required_block(True, payload=True)):  # type: ignore
     Run a command as if the tag invoker had ran it. Only 3 command
     blocks can be used in a tag.
 
-    **Usage:** ``{command:<command>}``
+    Pass a channel as the parameter to run the command there instead of the
+    channel the tag was used in. The channel is only stored as written: the
+    program running the tag finds it and decides whether the command may run
+    there.
+
+    **Usage:** ``{command([channel]):<command>}``
 
     **Aliases:** ``c, com, command``
 
     **Payload:** command
 
-    **Parameter:** None
+    **Parameter:** channel (optional)
 
     **Examples:** ::
 
@@ -33,6 +38,9 @@ class CommandBlock(verb_required_block(True, payload=True)):  # type: ignore
 
         {c:ban {target(id)} Chatflood/spam}
         # invokes ban command on the pinged user with the reason as "Chatflood/spam"
+
+        {c(#logs):botutils elog}
+        # invokes the botutils elog command in #logs
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("c", "com", "command")
@@ -50,6 +58,11 @@ class CommandBlock(verb_required_block(True, payload=True)):  # type: ignore
         else:
             ctx.response.actions["commands"] = []
         ctx.response.actions["commands"].append(command)
+        channel = (ctx.verb.parameter or "").strip()
+        if channel:
+            # Kept apart from "commands" so code reading that list of strings keeps working.
+            targets = ctx.response.actions.setdefault("command_targets", {})
+            targets[len(ctx.response.actions["commands"]) - 1] = channel
         return ""
 
 

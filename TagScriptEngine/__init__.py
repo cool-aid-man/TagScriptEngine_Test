@@ -330,7 +330,7 @@ __all__: Tuple[str, ...] = (
 )
 
 
-__version__: Final[str] = "3.4.0"
+__version__: Final[str] = "3.5.0"
 
 
 class VersionNamedTuple(NamedTuple):
