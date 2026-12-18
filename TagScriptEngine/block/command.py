@@ -39,8 +39,8 @@ class CommandBlock(verb_required_block(True, payload=True)):  # type: ignore
         {c:ban {target(id)} Chatflood/spam}
         # invokes ban command on the pinged user with the reason as "Chatflood/spam"
 
-        {c(#logs):botutils elog}
-        # invokes the botutils elog command in #logs
+        {c(#mod-log):warnings {target(id)}}
+        # invokes the warnings command on the pinged user in #mod-log
     """
 
     ACCEPTED_NAMES: Tuple[str, ...] = ("c", "com", "command")
