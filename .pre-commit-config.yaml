@@ -13,10 +13,7 @@ repos:
     -   id: detect-private-key
     -   id: requirements-txt-fixer
 
-# Ruff replaces black + isort + autoflake with one tool, an order of magnitude
-# faster and with a single config block in pyproject.toml.
 -   repo: https://github.com/astral-sh/ruff-pre-commit
-    # Keep in lockstep with requirements-dev.txt and the CI lint job.
     rev: v0.16.0
     hooks:
     -   id: ruff
